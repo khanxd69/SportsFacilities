@@ -1,7 +1,9 @@
 namespace SportsFacilities.Web.Constants;
 
-// Dev-Docs §13 — the general sports booking system uses these 4 fixed hourly slots for
-// every bookable listing. The prototype doesn't support per-listing custom schedules.
+// Dev-Docs §13 — the original 4 fixed hourly slots. Now used only as the seed default for
+// ListingTimeSlot (Data/DbSeeder.SeedDefaultTimeSlots) and as BookingService's fallback if a
+// listing somehow has zero slot rows — actual per-listing schedules are DB-backed and
+// Chief-editable (ChiefController.AddTimeSlot/ToggleTimeSlot).
 public static class BookingSlots
 {
     public static readonly IReadOnlyList<(TimeOnly Start, TimeOnly End)> Daily =

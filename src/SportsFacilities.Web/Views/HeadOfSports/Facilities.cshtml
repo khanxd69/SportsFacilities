@@ -1,0 +1,43 @@
+@model List<SportsFacilities.Web.Data.Entities.Facility>
+@{
+    Layout = "_AdminLayout";
+}
+
+<h1 class="mb-4">Facilities &amp; Listings</h1>
+<p class="text-body-secondary">System-wide, read-only. Listing capacity/pricing/timings are edited by each facility's Chief.</p>
+
+@foreach (var facility in Model)
+{
+    <sf-card title="@facility.Name" subtitle="@(facility.ChiefAccount is null ? "No Chief assigned" : $"Chief: {facility.ChiefAccount.FullName}")">
+        <p>@facility.Description</p>
+        @if (facility.Listings.Count == 0)
+        {
+            <p class="text-body-secondary fst-italic mb-0">No listings.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Listing</th>
+                            <th scope="col">Capacity</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var listing in facility.Listings.OrderBy(l => l.Name))
+                        {
+                            <tr>
+                                <td>@listing.Name</td>
+                                <td>@(listing.Capacity?.ToString() ?? "Unlimited")</td>
+                                <td><sf-status-badge status="@(listing.IsActive ? "Active" : "Inactive")" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </sf-card>
+    <div class="mb-3"></div>
+}

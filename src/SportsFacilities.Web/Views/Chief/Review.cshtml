@@ -55,7 +55,7 @@
     <div class="row g-3">
         <div class="col-md-6">
             <sf-card title="Approve">
-                <p class="text-body-secondary small">Requires all documents verified. Activates the membership immediately (no payment gateway yet — Phase 10 is deferred).</p>
+                <p class="text-body-secondary small">Requires all documents verified. Creates the membership as Pending — it activates once the member completes payment (simulated gateway).</p>
                 <form method="post" asp-action="Approve" asp-route-id="@Model.Id">
                     <sf-button type="submit" variant="success">Approve &amp; Activate</sf-button>
                 </form>

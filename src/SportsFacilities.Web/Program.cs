@@ -20,6 +20,7 @@ builder.Services.AddScoped<IEmailSender, MockEmailSender>();
 builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<DocumentStorageService>();
 builder.Services.AddScoped<AuditService>();
+builder.Services.AddScoped<PaymentGatewayService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -45,6 +46,7 @@ using (var scope = app.Services.CreateScope())
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
     DbSeeder.SeedDefaultHeadOfSports(db, logger);
     DbSeeder.SeedFacilitiesAndListings(db);
+    DbSeeder.SeedDefaultTimeSlots(db);
     DbSeeder.SeedPlaceholderPricing(db);
     DbSeeder.SeedMembershipPlans(db);
 }

@@ -1,0 +1,31 @@
+@model List<SportsFacilities.Web.Models.Admin.RevenueMonth>
+@{
+    Layout = "_AdminLayout";
+}
+
+<h1 class="mb-4">Reports</h1>
+<p class="text-body-secondary">Revenue trend from completed payments (Cash + Online), last 6 months.</p>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Cash Revenue</th>
+                <th scope="col">Online Revenue</th>
+                <th scope="col">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@row.Month.ToString("MMMM yyyy")</td>
+                    <td>PKR @row.CashRevenue.ToString("N0")</td>
+                    <td>PKR @row.OnlineRevenue.ToString("N0")</td>
+                    <td><strong>PKR @row.Total.ToString("N0")</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

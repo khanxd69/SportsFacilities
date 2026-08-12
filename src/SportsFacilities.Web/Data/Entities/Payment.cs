@@ -2,10 +2,12 @@ using SportsFacilities.Web.Constants;
 
 namespace SportsFacilities.Web.Data.Entities;
 
-// Dev-Docs §42/§48. Only Cash payments are actually created right now (by Staff/Chief
-// recording an offline transaction, §19/§20) — Online requires the real gateway that's
-// Phase 10, explicitly deferred. Existing self-service Bookings/Memberships (created before
-// this entity existed) have no Payment row; that gap is intentional, not backfilled here.
+// Dev-Docs §42/§48. Cash payments are created by Staff/Chief recording an offline transaction
+// (§19/§20). Online payments are created for self-service Bookings/Memberships via the
+// SIMULATED GATEWAY (Services/PaymentGatewayService.cs) — no real external gateway is wired
+// up, per explicit product decision, but the Pending -> Completed/Failed state machine here is
+// real. Records created before this entity/the Online path existed have no Payment row and
+// were never backfilled.
 public class Payment
 {
     public int Id { get; set; }

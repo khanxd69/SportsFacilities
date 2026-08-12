@@ -24,7 +24,7 @@ public class StatusBadgeTagHelper : TagHelper
         "pending" or "submitted" or "paymentpending" or "underreview" or "bookingattempt" or "requirescorrection" => "text-bg-warning",
         "expired" or "inactive" or "noshow" or "unavailable" => "text-bg-secondary",
         "graceperiod" => "text-bg-info",
-        "cancelled" or "rejected" or "paymentfailed" => "text-bg-danger",
+        "cancelled" or "rejected" or "paymentfailed" or "failed" => "text-bg-danger",
         "available" => "text-bg-primary",
         _ => "text-bg-light text-dark"
     };

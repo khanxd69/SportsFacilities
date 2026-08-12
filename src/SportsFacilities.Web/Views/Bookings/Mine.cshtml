@@ -2,6 +2,7 @@
 @{
     Layout = "_CustomerLayout";
     ViewData["Title"] = "My Bookings";
+    var latestPaymentByBookingId = (Dictionary<int, SportsFacilities.Web.Data.Entities.Payment>)ViewBag.LatestPaymentByBookingId;
 }
 
 <h1 class="mb-4">My Bookings</h1>
@@ -31,6 +32,7 @@ else
                     <th scope="col">Time</th>
                     <th scope="col">Price</th>
                     <th scope="col">Status</th>
+                    <th scope="col">Payment</th>
                     <th scope="col"></th>
                 </tr>
             </thead>
@@ -39,12 +41,29 @@ else
                 {
                     var canCancel = booking.Status == SportsFacilities.Web.Constants.BookingStatus.Confirmed
                         && booking.Date.ToDateTime(booking.StartTime) > DateTime.Now.AddHours(SportsFacilities.Web.Constants.BookingSlots.CancellationCutoffHours);
+                    var payment = latestPaymentByBookingId.GetValueOrDefault(booking.Id);
                     <tr>
                         <td>@booking.Listing?.Name</td>
                         <td>@booking.Date.ToString("MMM d, yyyy")</td>
                         <td>@booking.StartTime.ToString("h:mm tt") - @booking.EndTime.ToString("h:mm tt")</td>
                         <td>PKR @booking.Price.ToString("0.##")</td>
                         <td><sf-status-badge status="@booking.Status.ToString()" /></td>
+                        <td>
+                            @if (payment is not null)
+                            {
+                                <sf-status-badge status="@payment.Status.ToString()" />
+                                @if (payment.Status == SportsFacilities.Web.Constants.PaymentStatus.Pending)
+                                {
+                                    <a asp-controller="Payments" asp-action="Pay" asp-route-id="@payment.Id" class="d-block small">Complete Payment</a>
+                                }
+                                else if (payment.Status == SportsFacilities.Web.Constants.PaymentStatus.Failed)
+                                {
+                                    <form method="post" asp-controller="Payments" asp-action="RetryBookingPayment" asp-route-bookingId="@booking.Id" class="d-inline">
+                                        <sf-button type="submit" variant="link" size="sm">Retry Payment</sf-button>
+                                    </form>
+                                }
+                            }
+                        </td>
                         <td>
                             @if (canCancel)
                             {

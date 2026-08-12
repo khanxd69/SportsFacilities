@@ -64,6 +64,41 @@ namespace SportsFacilities.Web.Migrations
                     b.ToTable("AdminAccounts");
                 });
 
+            modelBuilder.Entity("SportsFacilities.Web.Data.Entities.Attendance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CheckInTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CheckOutTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("StaffAccountId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StaffAccountId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("Attendances");
+                });
+
             modelBuilder.Entity("SportsFacilities.Web.Data.Entities.AuditLog", b =>
                 {
                     b.Property<int>("Id")
@@ -311,6 +346,33 @@ namespace SportsFacilities.Web.Migrations
                     b.HasIndex("FacilityId");
 
                     b.ToTable("Listings");
+                });
+
+            modelBuilder.Entity("SportsFacilities.Web.Data.Entities.ListingTimeSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("ListingTimeSlots");
                 });
 
             modelBuilder.Entity("SportsFacilities.Web.Data.Entities.Membership", b =>
@@ -595,6 +657,17 @@ namespace SportsFacilities.Web.Migrations
                     b.Navigation("ChiefAdmin");
                 });
 
+            modelBuilder.Entity("SportsFacilities.Web.Data.Entities.Attendance", b =>
+                {
+                    b.HasOne("SportsFacilities.Web.Data.Entities.AdminAccount", "StaffAccount")
+                        .WithMany()
+                        .HasForeignKey("StaffAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StaffAccount");
+                });
+
             modelBuilder.Entity("SportsFacilities.Web.Data.Entities.Booking", b =>
                 {
                     b.HasOne("SportsFacilities.Web.Data.Entities.AdminAccount", "CreatedByAdmin")
@@ -669,6 +742,17 @@ namespace SportsFacilities.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Facility");
+                });
+
+            modelBuilder.Entity("SportsFacilities.Web.Data.Entities.ListingTimeSlot", b =>
+                {
+                    b.HasOne("SportsFacilities.Web.Data.Entities.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
                 });
 
             modelBuilder.Entity("SportsFacilities.Web.Data.Entities.Membership", b =>

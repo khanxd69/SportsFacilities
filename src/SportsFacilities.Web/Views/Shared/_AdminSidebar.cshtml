@@ -8,16 +8,15 @@
         AdminRole.HeadOfSports =>
         [
             ("Dashboard", "HeadOfSports", "Index"),
-            ("Facilities / Listings", null, null),
+            ("Facilities / Listings", "HeadOfSports", "Facilities"),
             ("Members", "HeadOfSports", "Members"),
             ("Membership Applications", "HeadOfSports", "Applications"),
             ("Memberships", "HeadOfSports", "Memberships"),
             ("Bookings", "HeadOfSports", "Bookings"),
             ("Chiefs", "HeadOfSports", "Chiefs"),
             ("Staff", null, null),
-            ("Attendance", null, null),
-            ("Revenue", null, null),
-            ("Reports", null, null),
+            ("Attendance", "HeadOfSports", "Attendance"),
+            ("Reports", "HeadOfSports", "Reports"),
             ("Audit Logs", "HeadOfSports", "AuditLogs")
         ],
         AdminRole.Chief =>
@@ -42,7 +41,7 @@
             ("Create Booking", "Staff", "SearchMembers"),
             ("Cash / Offline Booking", "Staff", "SearchMembers"),
             ("Active Members", "Staff", "SearchMembers"),
-            ("My Attendance", null, null)
+            ("My Attendance", "Staff", "Index")
         ],
         _ => []
     };

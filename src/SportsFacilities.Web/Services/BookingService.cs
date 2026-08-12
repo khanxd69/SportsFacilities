@@ -29,22 +29,38 @@ public class BookingService(ApplicationDbContext db)
             .ToDictionaryAsync(g => g.StartTime, g => g.Count);
 
         var now = DateTime.Now;
+        var slots = await GetActiveTimeSlotsAsync(listingId);
 
-        return BookingSlots.Daily.Select(slot =>
+        return slots.Select(slot =>
         {
-            var slotStart = date.ToDateTime(slot.Start);
-            var bookedCount = bookedCounts.GetValueOrDefault(slot.Start);
+            var slotStart = date.ToDateTime(slot.StartTime);
+            var bookedCount = bookedCounts.GetValueOrDefault(slot.StartTime);
             int? remaining = listing.Capacity is int capacity ? capacity - bookedCount : null;
 
             return new SlotOption
             {
-                Start = slot.Start,
-                End = slot.End,
+                Start = slot.StartTime,
+                End = slot.EndTime,
                 Price = price,
                 RemainingCapacity = remaining,
                 IsPast = slotStart <= now
             };
         }).ToList();
+    }
+
+    // Chief-editable per listing (ChiefController.EditListing) — see ListingTimeSlot. Falls
+    // back to the old fixed 4-slot schedule if a listing somehow has no rows (shouldn't
+    // happen post-seed, but keeps a freshly-added listing bookable before anyone sets slots).
+    private async Task<List<ListingTimeSlot>> GetActiveTimeSlotsAsync(int listingId)
+    {
+        var slots = await db.ListingTimeSlots
+            .Where(t => t.ListingId == listingId && t.IsActive)
+            .OrderBy(t => t.StartTime)
+            .ToListAsync();
+
+        return slots.Count > 0
+            ? slots
+            : BookingSlots.Daily.Select(s => new ListingTimeSlot { ListingId = listingId, StartTime = s.Start, EndTime = s.End }).ToList();
     }
 
     // createdByAdminId/recordCashPayment: used by Staff creating an offline booking on a
@@ -118,9 +134,10 @@ public class BookingService(ApplicationDbContext db)
         db.Bookings.Add(booking);
         await db.SaveChangesAsync();
 
+        Payment? payment = null;
         if (recordCashPayment && createdByAdminId is not null)
         {
-            db.Payments.Add(new Payment
+            payment = new Payment
             {
                 UserId = userId,
                 ReferenceType = PaymentReferenceType.Booking,
@@ -129,13 +146,33 @@ public class BookingService(ApplicationDbContext db)
                 Method = PaymentMethod.Cash,
                 Status = PaymentStatus.Completed,
                 RecordedByAdminId = createdByAdminId
-            });
+            };
+            db.Payments.Add(payment);
+            await db.SaveChangesAsync();
+        }
+        else if (createdByAdminId is null)
+        {
+            // Self-service booking: pay Online. The booking itself is confirmed immediately
+            // (slot is reserved either way, same as a Cash booking) — the Payment starts
+            // Pending and the customer completes it via PaymentsController right after.
+            // SIMULATED GATEWAY — see Services/PaymentGatewayService.cs for the v2/MVP
+            // integration point; nothing here talks to a real payment provider.
+            payment = new Payment
+            {
+                UserId = userId,
+                ReferenceType = PaymentReferenceType.Booking,
+                ReferenceId = booking.Id,
+                Amount = price.Value,
+                Method = PaymentMethod.Online,
+                Status = PaymentStatus.Pending
+            };
+            db.Payments.Add(payment);
             await db.SaveChangesAsync();
         }
 
         await transaction.CommitAsync();
 
-        return new BookingResult(true, null, booking);
+        return new BookingResult(true, null, booking, payment);
     }
 
     public async Task<BookingResult> CancelBookingAsync(int bookingId, int userId)

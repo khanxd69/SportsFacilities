@@ -8,4 +8,5 @@ public class PlanCardViewModel
     public required bool IsEligible { get; init; }
     public MembershipApplication? ExistingApplication { get; init; }
     public Membership? ExistingMembership { get; init; }
+    public Payment? LatestPayment { get; init; }
 }

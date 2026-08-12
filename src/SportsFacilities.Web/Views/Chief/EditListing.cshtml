@@ -2,6 +2,7 @@
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = $"Edit — {Model.ListingName}";
+    var timeSlots = (List<SportsFacilities.Web.Data.Entities.ListingTimeSlot>)ViewBag.TimeSlots;
 }
 
 <a asp-action="Listings" class="d-inline-block mb-3">&larr; Listings</a>
@@ -34,5 +35,51 @@
         </p>
 
         <sf-button type="submit" variant="primary">Save Changes</sf-button>
+    </form>
+</div>
+
+<h2 class="h6 mt-4">Time slots</h2>
+<p class="text-body-secondary small">Deactivating a slot stops new bookings against it — existing bookings are unaffected.</p>
+
+<div class="col-lg-6">
+    @if (timeSlots.Count == 0)
+    {
+        <p class="text-body-secondary fst-italic">No slots configured yet.</p>
+    }
+    else
+    {
+        <ul class="list-group mb-3">
+            @foreach (var slot in timeSlots)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>
+                        @slot.StartTime.ToString("h:mm tt") - @slot.EndTime.ToString("h:mm tt")
+                        <sf-status-badge status="@(slot.IsActive ? "Active" : "Inactive")" />
+                    </span>
+                    <form method="post" asp-action="ToggleTimeSlot">
+                        <input type="hidden" name="id" value="@slot.Id" />
+                        <input type="hidden" name="listingId" value="@Model.ListingId" />
+                        <sf-button type="submit" variant="outline-secondary" size="sm">
+                            @(slot.IsActive ? "Deactivate" : "Reactivate")
+                        </sf-button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    <form method="post" asp-action="AddTimeSlot" class="row row-cols-lg-auto g-2 align-items-end">
+        <input type="hidden" name="listingId" value="@Model.ListingId" />
+        <div class="col-12">
+            <label for="start" class="form-label">Start</label>
+            <input type="time" id="start" name="start" class="form-control" required />
+        </div>
+        <div class="col-12">
+            <label for="end" class="form-label">End</label>
+            <input type="time" id="end" name="end" class="form-control" required />
+        </div>
+        <div class="col-12">
+            <sf-button type="submit" variant="outline-primary">Add Slot</sf-button>
+        </div>
     </form>
 </div>

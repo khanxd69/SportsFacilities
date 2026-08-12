@@ -24,6 +24,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<StaffListingPermission> StaffListingPermissions => Set<StaffListingPermission>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ListingTimeSlot> ListingTimeSlots => Set<ListingTimeSlot>();
+    public DbSet<Attendance> Attendances => Set<Attendance>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -161,6 +163,21 @@ public class ApplicationDbContext : DbContext
             .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<StaffListingPermission>()
             .HasIndex(s => new { s.StaffAdminId, s.ListingId })
+            .IsUnique();
+
+        modelBuilder.Entity<ListingTimeSlot>()
+            .HasOne(t => t.Listing)
+            .WithMany()
+            .HasForeignKey(t => t.ListingId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Attendance>()
+            .HasOne(a => a.StaffAccount)
+            .WithMany()
+            .HasForeignKey(a => a.StaffAccountId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Attendance>()
+            .HasIndex(a => new { a.StaffAccountId, a.Date })
             .IsUnique();
     }
 }

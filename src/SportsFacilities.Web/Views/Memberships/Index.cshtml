@@ -24,7 +24,22 @@
                         <sf-status-badge status="@card.ExistingMembership.Status.ToString()" />
                         — <strong>@card.ExistingMembership.MemberIdCode</strong>
                     </p>
-                    @if (card.ExistingMembership.IsFamilyEnabled)
+                    @if (card.ExistingMembership.Status == SportsFacilities.Web.Constants.MembershipStatus.Pending && card.LatestPayment is not null)
+                    {
+                        if (card.LatestPayment.Status == SportsFacilities.Web.Constants.PaymentStatus.Pending)
+                        {
+                            <sf-button variant="primary" size="sm" href="@Url.Action("Pay", "Payments", new { id = card.LatestPayment.Id })">
+                                Complete Payment (PKR @card.Plan.BasePrice.ToString("0.##"))
+                            </sf-button>
+                        }
+                        else if (card.LatestPayment.Status == SportsFacilities.Web.Constants.PaymentStatus.Failed)
+                        {
+                            <form method="post" asp-controller="Payments" asp-action="RetryMembershipPayment" asp-route-membershipId="@card.ExistingMembership.Id">
+                                <sf-button type="submit" variant="primary" size="sm">Retry Payment</sf-button>
+                            </form>
+                        }
+                    }
+                    else if (card.ExistingMembership.IsFamilyEnabled)
                     {
                         <sf-button variant="outline-primary" size="sm" href="@Url.Action("Index", "FamilyMembers")">
                             Manage Family Members

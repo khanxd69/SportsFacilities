@@ -32,15 +32,28 @@ public class MembershipsController(ApplicationDbContext db, DocumentStorageServi
             .Where(m => m.UserId == CurrentUserId)
             .ToListAsync();
 
-        var cards = plans.Select(plan => new PlanCardViewModel
+        var membershipIds = memberships.Select(m => m.Id).ToList();
+        var payments = await db.Payments
+            .Where(p => p.ReferenceType == PaymentReferenceType.Membership && membershipIds.Contains(p.ReferenceId))
+            .ToListAsync();
+        var latestPaymentByMembershipId = payments
+            .GroupBy(p => p.ReferenceId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(p => p.CreatedAt).First());
+
+        var cards = plans.Select(plan =>
         {
-            Plan = plan,
-            IsEligible = plan.RestrictedToCategory is null || plan.RestrictedToCategory == user!.Category,
-            ExistingApplication = applications
-                .Where(a => a.PlanId == plan.Id)
-                .OrderByDescending(a => a.SubmittedAt)
-                .FirstOrDefault(),
-            ExistingMembership = memberships.FirstOrDefault(m => m.PlanId == plan.Id)
+            var membership = memberships.FirstOrDefault(m => m.PlanId == plan.Id);
+            return new PlanCardViewModel
+            {
+                Plan = plan,
+                IsEligible = plan.RestrictedToCategory is null || plan.RestrictedToCategory == user!.Category,
+                ExistingApplication = applications
+                    .Where(a => a.PlanId == plan.Id)
+                    .OrderByDescending(a => a.SubmittedAt)
+                    .FirstOrDefault(),
+                ExistingMembership = membership,
+                LatestPayment = membership is not null ? latestPaymentByMembershipId.GetValueOrDefault(membership.Id) : null
+            };
         }).ToList();
 
         return View(cards);

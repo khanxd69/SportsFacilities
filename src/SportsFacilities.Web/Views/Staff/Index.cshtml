@@ -2,6 +2,7 @@
 @{
     Layout = "_AdminLayout";
     var assignedListings = (List<SportsFacilities.Web.Data.Entities.Listing>)ViewBag.AssignedListings;
+    var todayAttendance = (SportsFacilities.Web.Data.Entities.Attendance?)ViewBag.TodayAttendance;
 }
 
 <h1 class="mb-1">Staff Dashboard</h1>
@@ -13,6 +14,31 @@
 {
     <div class="alert alert-success">Offline booking created and cash payment recorded.</div>
 }
+
+<sf-card title="My Attendance">
+    @if (todayAttendance?.CheckOutTime is not null)
+    {
+        <p class="mb-0">
+            Checked in @todayAttendance.CheckInTime!.Value.ToLocalTime().ToString("h:mm tt"),
+            checked out @todayAttendance.CheckOutTime.Value.ToLocalTime().ToString("h:mm tt"). Done for today.
+        </p>
+    }
+    else if (todayAttendance?.CheckInTime is not null)
+    {
+        <p>Checked in @todayAttendance.CheckInTime.Value.ToLocalTime().ToString("h:mm tt").</p>
+        <form method="post" asp-action="CheckOut">
+            <sf-button type="submit" variant="outline-primary">Check Out</sf-button>
+        </form>
+    }
+    else
+    {
+        <form method="post" asp-action="CheckIn">
+            <sf-button type="submit" variant="primary">Check In</sf-button>
+        </form>
+    }
+</sf-card>
+
+<div class="mb-4"></div>
 
 <sf-button variant="primary" href="@Url.Action("SearchMembers")">Create Offline Booking</sf-button>
 

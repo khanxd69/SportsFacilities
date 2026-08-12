@@ -23,7 +23,8 @@ public class ChiefController(
     IPasswordHasher<AdminAccount> adminPasswordHasher,
     IEmailSender emailSender,
     IWebHostEnvironment environment,
-    AuditService audit) : Controller
+    AuditService audit,
+    PaymentGatewayService gateway) : Controller
 {
     private int CurrentChiefId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -123,24 +124,28 @@ public class ChiefController(
         application.ReviewedByAdminId = CurrentChiefId;
         application.ReviewedAt = DateTime.UtcNow;
 
-        // §28: Documents + Approval + Payment -> Active. No real payment gateway exists yet
-        // (Phase 10 explicitly deferred) so approval activates the membership directly,
-        // same simplification the old DevTools hack made — now it's the real Chief action.
-        db.Memberships.Add(new Membership
+        // §28: Documents + Approval + Payment -> Active. Approval creates the Membership as
+        // Pending and starts an Online Payment (SIMULATED GATEWAY — see
+        // Services/PaymentGatewayService.cs) rather than activating immediately; the customer
+        // completes payment from their Memberships page, which is what actually sets
+        // Status=Active and stamps Start/ExpiryDate (PaymentsController.Complete).
+        var membership = new Membership
         {
             UserId = application.UserId,
             PlanId = application.PlanId,
             MemberIdCode = MemberIdGenerator.NextMembershipCode(db),
             StartDate = DateOnly.FromDateTime(DateTime.Today),
-            ExpiryDate = DateOnly.FromDateTime(DateTime.Today.AddMonths(application.Plan!.DurationMonths)),
-            Status = MembershipStatus.Active,
+            Status = MembershipStatus.Pending,
             IsFamilyEnabled = application.User!.Category is CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent
-        });
-
+        };
+        db.Memberships.Add(membership);
         await db.SaveChangesAsync();
+
+        await gateway.InitiateAsync(application.UserId, PaymentReferenceType.Membership, membership.Id, application.Plan!.BasePrice);
+
         await audit.LogAsync(User, "ApplicationApproved", "MembershipApplication", application.Id,
             previousState: "Submitted", newState: "Approved");
-        TempData["ReviewSuccess"] = "Application approved and membership activated.";
+        TempData["ReviewSuccess"] = "Application approved. Membership will activate once the member completes payment.";
         return RedirectToAction(nameof(Applications));
     }
 
@@ -333,6 +338,7 @@ public class ChiefController(
         }
 
         var prices = await GetLatestPricesAsync(id);
+        ViewBag.TimeSlots = await db.ListingTimeSlots.Where(t => t.ListingId == id).OrderBy(t => t.StartTime).ToListAsync();
         return View(new EditListingViewModel
         {
             ListingId = listing.Id,
@@ -343,6 +349,55 @@ public class ChiefController(
             MasterPrice = prices.GetValueOrDefault(CustomerCategory.MasterStudent, 0m),
             OutsiderPrice = prices.GetValueOrDefault(CustomerCategory.Outsider, 0m)
         });
+    }
+
+    // §37 "Change timings" — slots are soft-toggled (IsActive), never deleted, matching every
+    // other status-transition-only entity in this codebase. AddTimeSlot/ToggleTimeSlot are
+    // separate small actions rather than folded into the EditListingViewModel form, matching
+    // the existing pattern of AssignListings/VerifyDocument being their own posts.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddTimeSlot(int listingId, TimeOnly start, TimeOnly end)
+    {
+        var listing = await GetOwnedListingsQuery().FirstOrDefaultAsync(l => l.Id == listingId);
+        if (listing is null)
+        {
+            return NotFound();
+        }
+        if (end <= start)
+        {
+            TempData["ReviewError"] = "End time must be after start time.";
+            return RedirectToAction(nameof(EditListing), new { id = listingId });
+        }
+
+        db.ListingTimeSlots.Add(new ListingTimeSlot { ListingId = listingId, StartTime = start, EndTime = end });
+        await db.SaveChangesAsync();
+        await audit.LogAsync(User, "ListingTimeSlotAdded", "Listing", listingId,
+            newState: $"{start:h\\:mm tt} - {end:h\\:mm tt}");
+
+        return RedirectToAction(nameof(EditListing), new { id = listingId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleTimeSlot(int id, int listingId)
+    {
+        var listing = await GetOwnedListingsQuery().FirstOrDefaultAsync(l => l.Id == listingId);
+        if (listing is null)
+        {
+            return NotFound();
+        }
+
+        var slot = await db.ListingTimeSlots.FirstOrDefaultAsync(t => t.Id == id && t.ListingId == listingId);
+        if (slot is not null)
+        {
+            slot.IsActive = !slot.IsActive;
+            await db.SaveChangesAsync();
+            await audit.LogAsync(User, "ListingTimeSlotToggled", "Listing", listingId,
+                newState: $"{slot.StartTime:h\\:mm tt}-{slot.EndTime:h\\:mm tt} Active={slot.IsActive}");
+        }
+
+        return RedirectToAction(nameof(EditListing), new { id = listingId });
     }
 
     [HttpPost]
@@ -360,6 +415,7 @@ public class ChiefController(
 
         if (!ModelState.IsValid)
         {
+            ViewBag.TimeSlots = await db.ListingTimeSlots.Where(t => t.ListingId == listing.Id).OrderBy(t => t.StartTime).ToListAsync();
             return View(model);
         }
 

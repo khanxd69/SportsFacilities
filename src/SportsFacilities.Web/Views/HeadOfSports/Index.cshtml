@@ -16,9 +16,7 @@
         <sf-card title="Pending Applications"><p class="fs-3 mb-0">@Model.PendingApplications</p></sf-card>
     </div>
     <div class="col">
-        <sf-card title="Staff Present Today">
-            <p class="text-body-secondary mb-0 small">Attendance tracking not yet available.</p>
-        </sf-card>
+        <sf-card title="Staff Present Today"><p class="fs-3 mb-0">@Model.StaffPresentToday</p></sf-card>
     </div>
     <div class="col">
         <sf-card title="Bookings This Month"><p class="fs-3 mb-0">@Model.BookingsThisMonth</p></sf-card>
@@ -92,9 +90,12 @@ else
 
 <div class="d-flex gap-2 flex-wrap mt-3">
     <sf-button variant="primary" href="@Url.Action("Chiefs")">Manage Chiefs</sf-button>
+    <sf-button variant="outline-primary" href="@Url.Action("Facilities")">Facilities / Listings</sf-button>
     <sf-button variant="outline-primary" href="@Url.Action("Members")">All Members</sf-button>
     <sf-button variant="outline-primary" href="@Url.Action("Memberships")">All Memberships</sf-button>
     <sf-button variant="outline-primary" href="@Url.Action("Bookings")">All Bookings</sf-button>
     <sf-button variant="outline-primary" href="@Url.Action("Applications")">All Applications</sf-button>
+    <sf-button variant="outline-primary" href="@Url.Action("Attendance")">Attendance</sf-button>
+    <sf-button variant="outline-primary" href="@Url.Action("Reports")">Reports</sf-button>
     <sf-button variant="outline-primary" href="@Url.Action("AuditLogs")">Audit Logs</sf-button>
 </div>

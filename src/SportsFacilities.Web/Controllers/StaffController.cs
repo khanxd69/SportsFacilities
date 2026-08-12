@@ -35,7 +35,42 @@ public class StaffController(ApplicationDbContext db, BookingService bookingServ
             .ToListAsync();
 
         ViewBag.AssignedListings = assignedListings;
+        ViewBag.TodayAttendance = await db.Attendances
+            .FirstOrDefaultAsync(a => a.StaffAccountId == CurrentStaffId && a.Date == today);
         return View(todaysBookings);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CheckIn()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var record = await db.Attendances.FirstOrDefaultAsync(a => a.StaffAccountId == CurrentStaffId && a.Date == today);
+        if (record is null)
+        {
+            record = new Data.Entities.Attendance { StaffAccountId = CurrentStaffId, Date = today };
+            db.Attendances.Add(record);
+        }
+        if (record.CheckInTime is null)
+        {
+            record.CheckInTime = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CheckOut()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var record = await db.Attendances.FirstOrDefaultAsync(a => a.StaffAccountId == CurrentStaffId && a.Date == today);
+        if (record?.CheckInTime is not null && record.CheckOutTime is null)
+        {
+            record.CheckOutTime = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]

@@ -101,6 +101,30 @@ public static class DbSeeder
         db.SaveChanges();
     }
 
+    // Seeds every listing with the old fixed 4-slot schedule (Constants/BookingSlots.Daily)
+    // as real ListingTimeSlot rows, so behavior is unchanged until a Chief actually edits a
+    // listing's slots (ChiefController.AddTimeSlot/ToggleTimeSlot).
+    public static void SeedDefaultTimeSlots(ApplicationDbContext db)
+    {
+        if (db.ListingTimeSlots.Any())
+        {
+            return;
+        }
+
+        var listingIds = db.Listings.Select(l => l.Id).ToList();
+        var slots = listingIds
+            .SelectMany(listingId => BookingSlots.Daily.Select(s => new ListingTimeSlot
+            {
+                ListingId = listingId,
+                StartTime = s.Start,
+                EndTime = s.End
+            }))
+            .ToList();
+
+        db.ListingTimeSlots.AddRange(slots);
+        db.SaveChanges();
+    }
+
     // PLACEHOLDER pricing — no price figures exist anywhere in Dev-Docs (§46's "Rs. 500" is
     // an illustrative example about historical price-locking, not a real listing price).
     // A flat PKR 500 per category is seeded purely so the booking flow is testable end-to-end;

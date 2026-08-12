@@ -9,8 +9,9 @@ using SportsFacilities.Web.Services;
 namespace SportsFacilities.Web.Controllers;
 
 // Phase 7 (Dev-Docs architecture-checkpoint.md §1): date/slot selection, availability,
-// price resolution, booking confirmation, cancellation. No real payment gateway yet — a
-// booking confirms immediately on creation (Payments module is Phase 10). Golf is excluded
+// price resolution, booking confirmation, cancellation. A booking confirms (slot reserved)
+// immediately on creation; payment is a separate Pending step handed off to PaymentsController
+// right after (SIMULATED GATEWAY — see Services/PaymentGatewayService.cs). Golf is excluded
 // throughout — the prototype does not implement Golf booking (§40/§41).
 [Authorize(Policy = AuthPolicies.Customer)]
 public class BookingsController(ApplicationDbContext db, BookingService bookingService, AuditService audit) : Controller
@@ -49,6 +50,13 @@ public class BookingsController(ApplicationDbContext db, BookingService bookingS
             TempData["BookingError"] = result.Error;
             return RedirectToAction(nameof(Create), new { listingId, date });
         }
+
+        // Booking is confirmed immediately (slot reserved); payment is a separate Pending
+        // step completed via PaymentsController (SIMULATED GATEWAY — see PaymentGatewayService).
+        if (result.Payment is not null)
+        {
+            return RedirectToAction("Pay", "Payments", new { id = result.Payment.Id });
+        }
         return RedirectToAction(nameof(Confirmation), new { id = result.Booking!.Id });
     }
 
@@ -72,6 +80,15 @@ public class BookingsController(ApplicationDbContext db, BookingService bookingS
             .OrderByDescending(b => b.Date)
             .ThenByDescending(b => b.StartTime)
             .ToListAsync();
+
+        var bookingIds = bookings.Select(b => b.Id).ToList();
+        var payments = await db.Payments
+            .Where(p => p.ReferenceType == PaymentReferenceType.Booking && bookingIds.Contains(p.ReferenceId))
+            .ToListAsync();
+        ViewBag.LatestPaymentByBookingId = payments
+            .GroupBy(p => p.ReferenceId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(p => p.CreatedAt).First());
+
         return View(bookings);
     }
 

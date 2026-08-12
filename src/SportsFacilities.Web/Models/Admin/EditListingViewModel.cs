@@ -3,8 +3,9 @@ using System.ComponentModel.DataAnnotations;
 namespace SportsFacilities.Web.Models.Admin;
 
 // Dev-Docs §37 (Chief: "Change pricing", "Change timings", "Edit assigned listings").
-// Timings (the fixed 4 daily slots, §13) aren't per-listing configurable in this prototype —
-// only capacity, active status, and per-category pricing are editable here.
+// Capacity/status/pricing live on this view model; per-listing time slots (ListingTimeSlot)
+// are managed by separate small actions (AddTimeSlot/ToggleTimeSlot) and rendered from
+// ViewBag.TimeSlots in the same view rather than folded into this form.
 public class EditListingViewModel
 {
     public int ListingId { get; set; }

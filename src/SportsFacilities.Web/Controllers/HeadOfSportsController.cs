@@ -36,14 +36,17 @@ public class HeadOfSportsController(
 
         var bookingsThisMonth = await db.Bookings
             .CountAsync(b => b.Date >= monthStart && b.Status != BookingStatus.Cancelled);
-        var bookingRevenueThisMonth = await db.Bookings
-            .Where(b => b.Date >= monthStart && b.Status != BookingStatus.Cancelled)
-            .SumAsync(b => (decimal?)b.Price) ?? 0m;
         var monthStartUtc = DateTime.SpecifyKind(monthStart.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
-        var membershipRevenueThisMonth = await db.Memberships
-            .Include(m => m.Plan)
-            .Where(m => m.CreatedAt >= monthStartUtc)
-            .SumAsync(m => (decimal?)m.Plan!.BasePrice) ?? 0m;
+        // Revenue now comes from actually-completed Payments (Cash + Online) rather than
+        // Booking/Membership prices directly — Payment rows exist for every path now that
+        // self-service Online payments are real (Services/PaymentGatewayService.cs), so this
+        // is the accurate "money actually collected" figure instead of the old approximation.
+        var revenueThisMonth = await db.Payments
+            .Where(p => p.Status == PaymentStatus.Completed && p.CreatedAt >= monthStartUtc)
+            .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
+        var staffPresentToday = await db.Attendances
+            .CountAsync(a => a.Date == today && a.CheckInTime != null);
 
         var upcomingBookings = await db.Bookings
             .Include(b => b.Listing)
@@ -71,7 +74,8 @@ public class HeadOfSportsController(
             ActiveMemberships = activeMemberships,
             PendingApplications = pendingApplications,
             BookingsThisMonth = bookingsThisMonth,
-            RevenueThisMonth = bookingRevenueThisMonth + membershipRevenueThisMonth,
+            RevenueThisMonth = revenueThisMonth,
+            StaffPresentToday = staffPresentToday,
             UpcomingBookings = upcomingBookings,
             FacilityUsage = facilityUsage.Select(f => (f.FacilityName, f.Count)).ToList(),
             CategoryDistribution = categoryDistribution.Select(c => (c.Category.ToString(), c.Count)).ToList()
@@ -239,6 +243,70 @@ public class HeadOfSportsController(
         ViewBag.EntityTypes = entityTypes;
         ViewBag.SelectedEntityType = entityType;
         return View(logs);
+    }
+
+    // System-wide oversight, read-only — matches the pattern of every other page in this
+    // controller (Members/Memberships/Bookings/Applications). Editing a listing's own
+    // capacity/pricing/timings stays Chief-scoped (ChiefController.EditListing); this is not
+    // a second edit surface, just visibility into every facility at once.
+    public async Task<IActionResult> Facilities()
+    {
+        ViewData["Title"] = "Facilities & Listings";
+        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+
+        var facilities = await db.Facilities
+            .Include(f => f.ChiefAccount)
+            .Include(f => f.Listings)
+            .OrderBy(f => f.Name)
+            .ToListAsync();
+        return View(facilities);
+    }
+
+    // Revenue trend — same completed-Payment source as the dashboard's current-month figure,
+    // just grouped by month instead of filtered to the current month only.
+    public async Task<IActionResult> Reports()
+    {
+        ViewData["Title"] = "Reports";
+        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+
+        const int monthsBack = 6;
+        var earliestMonth = new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-(monthsBack - 1));
+        var earliestUtc = DateTime.SpecifyKind(earliestMonth.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+
+        var completedPayments = await db.Payments
+            .Where(p => p.Status == PaymentStatus.Completed && p.CreatedAt >= earliestUtc)
+            .Select(p => new { p.CreatedAt, p.Amount, p.Method })
+            .ToListAsync();
+
+        var trend = Enumerable.Range(0, monthsBack)
+            .Select(offset => earliestMonth.AddMonths(offset))
+            .Select(month =>
+            {
+                var monthPayments = completedPayments.Where(p => p.CreatedAt.Year == month.Year && p.CreatedAt.Month == month.Month).ToList();
+                return new RevenueMonth
+                {
+                    Month = month,
+                    CashRevenue = monthPayments.Where(p => p.Method == PaymentMethod.Cash).Sum(p => p.Amount),
+                    OnlineRevenue = monthPayments.Where(p => p.Method == PaymentMethod.Online).Sum(p => p.Amount)
+                };
+            })
+            .ToList();
+
+        return View(trend);
+    }
+
+    // Staff self check-in/out (StaffController.CheckIn/CheckOut) surfaced system-wide.
+    public async Task<IActionResult> Attendance()
+    {
+        ViewData["Title"] = "Attendance";
+        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+
+        var records = await db.Attendances
+            .Include(a => a.StaffAccount)
+            .OrderByDescending(a => a.Date).ThenByDescending(a => a.CheckInTime)
+            .Take(200)
+            .ToListAsync();
+        return View(records);
     }
 
     private async Task PopulateAvailableFacilitiesAsync()
