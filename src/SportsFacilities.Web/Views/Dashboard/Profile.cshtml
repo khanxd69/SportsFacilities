@@ -1,0 +1,45 @@
+@model SportsFacilities.Web.Models.Dashboard.ProfileViewModel
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "My Profile";
+    var isStudent = Model.Category is CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent;
+}
+
+<h1 class="mb-4">My Profile</h1>
+
+@if (TempData["ProfileUpdated"] is true)
+{
+    <div class="alert alert-success">Your profile has been updated.</div>
+}
+
+<div class="col-lg-6">
+    <dl class="row mb-4">
+        <dt class="col-sm-4">Email</dt>
+        <dd class="col-sm-8">@Model.Email</dd>
+
+        @if (!string.IsNullOrEmpty(Model.PNumber))
+        {
+            <dt class="col-sm-4">P Number</dt>
+            <dd class="col-sm-8">@Model.PNumber</dd>
+        }
+    </dl>
+
+    <form asp-action="Profile" method="post">
+        <input type="hidden" asp-for="Email" />
+        <input type="hidden" asp-for="Category" />
+        <input type="hidden" asp-for="PNumber" />
+
+        <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-input name="PhoneNumber" label="Phone Number" type="tel" value="@Model.PhoneNumber" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.PhoneNumber)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        @if (isStudent)
+        {
+            <sf-input name="Designation" label="Designation" value="@Model.Designation" />
+        }
+
+        <sf-button type="submit" variant="primary">Save Changes</sf-button>
+    </form>
+</div>

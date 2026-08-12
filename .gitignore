@@ -16,6 +16,9 @@ npm-debug.log*
 *.mdf
 *.ldf
 
+# Uploaded membership documents (CNIC, medical records, ...) — never committed
+**/App_Data/uploads/
+
 # Environment / secrets (connection strings live in dotnet user-secrets, not these files)
 appsettings.Local.json
 .env

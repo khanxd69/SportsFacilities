@@ -1,0 +1,47 @@
+@model List<SportsFacilities.Web.Models.Memberships.PlanCardViewModel>
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Memberships";
+}
+
+<h1 class="mb-4">Memberships</h1>
+
+@if (TempData["MembershipError"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 g-4">
+    @foreach (var card in Model)
+    {
+        <div class="col">
+            <sf-card title="@card.Plan.Name" subtitle="@($"{card.Plan.DurationMonths} month(s) · PKR {card.Plan.BasePrice:0.##}")">
+                <p>@card.Plan.Description</p>
+
+                @if (card.ExistingMembership is not null)
+                {
+                    <sf-status-badge status="@card.ExistingMembership.Status.ToString()" />
+                }
+                else if (card.ExistingApplication is not null)
+                {
+                    <p class="mb-2">
+                        Application status: <sf-status-badge status="@card.ExistingApplication.Status.ToString()" />
+                    </p>
+                    <sf-button variant="outline-primary" size="sm" href="@Url.Action("MyApplications")">
+                        View My Applications
+                    </sf-button>
+                }
+                else if (card.IsEligible)
+                {
+                    <sf-button variant="primary" href="@Url.Action("Apply", new { planId = card.Plan.Id })">
+                        Apply
+                    </sf-button>
+                }
+                else
+                {
+                    <p class="text-body-secondary fst-italic mb-0">Not available for your account category.</p>
+                }
+            </sf-card>
+        </div>
+    }
+</div>

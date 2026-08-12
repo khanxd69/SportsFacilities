@@ -1,0 +1,68 @@
+@model SportsFacilities.Web.Models.Dashboard.DashboardIndexViewModel
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "My Dashboard";
+    var user = Model.User;
+    var categoryLabel = user.Category switch
+    {
+        CustomerCategory.BachelorStudent => "Bachelor Student",
+        CustomerCategory.MasterStudent => "Master Student",
+        _ => "Outsider"
+    };
+}
+
+<h1 class="mb-1">Welcome, @user.FullName</h1>
+<p class="text-body-secondary mb-4">
+    @categoryLabel
+    @if (!string.IsNullOrEmpty(user.PNumber))
+    {
+        <text> &middot; P Number: @user.PNumber</text>
+    }
+</p>
+
+<div class="row row-cols-1 row-cols-md-2 g-4">
+    <div class="col">
+        <sf-card title="My Membership">
+            @if (Model.LatestMembershipApplication is not null)
+            {
+                <p class="mb-2">
+                    @Model.LatestMembershipApplication.Plan?.Name —
+                    <sf-status-badge status="@Model.LatestMembershipApplication.Status.ToString()" />
+                </p>
+            }
+            else
+            {
+                <p class="text-body-secondary">You don't have a membership yet.</p>
+            }
+            <sf-button variant="outline-primary" href="@Url.Action("Index", "Memberships")">
+                Explore Memberships
+            </sf-button>
+        </sf-card>
+    </div>
+    <div class="col">
+        <sf-card title="My Bookings">
+            @if (Model.UpcomingBookings.Count == 0)
+            {
+                <p class="text-body-secondary">You don't have any upcoming bookings.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-3">
+                    @foreach (var booking in Model.UpcomingBookings)
+                    {
+                        <li class="mb-1">
+                            <strong>@booking.Listing?.Name</strong> —
+                            @booking.Date.ToString("MMM d") at @booking.StartTime.ToString("h:mm tt")
+                        </li>
+                    }
+                </ul>
+            }
+            <sf-button variant="outline-primary" href="@Url.Action("Mine", "Bookings")">
+                View All Bookings
+            </sf-button>
+            <sf-button variant="outline-primary" href="@Url.Action("Index", "Facilities")">
+                Browse Facilities
+            </sf-button>
+        </sf-card>
+    </div>
+</div>

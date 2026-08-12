@@ -1,0 +1,21 @@
+@model IReadOnlyList<SportsFacilities.Web.Data.Entities.Facility>
+@{
+    ViewData["Title"] = "Facilities";
+}
+
+<h1 class="text-center mb-4">Facilities</h1>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var facility in Model)
+    {
+        <div class="col">
+            <sf-card title="@facility.Name" subtitle="@facility.Listings.Count listings">
+                <p>@facility.Description</p>
+                <p class="text-body-secondary small mb-3">@string.Join(", ", facility.Listings.Select(l => l.Name))</p>
+                <sf-button variant="outline-primary" size="sm" href="@Url.Action("Details", new { id = facility.Id })">
+                    View Listings
+                </sf-button>
+            </sf-card>
+        </div>
+    }
+</div>

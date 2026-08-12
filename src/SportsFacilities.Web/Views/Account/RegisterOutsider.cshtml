@@ -1,0 +1,29 @@
+@model SportsFacilities.Web.Models.Account.RegisterOutsiderViewModel
+@{
+    ViewData["Title"] = "Sign Up — Outsider";
+}
+
+<div class="col-lg-6 mx-auto">
+    <h1 class="text-center mb-4">Sign Up — Outsider</h1>
+
+    <form asp-action="RegisterOutsider" method="post">
+        <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-input name="Email" label="Email Address" type="email" value="@Model.Email" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.Email)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-input name="PhoneNumber" label="Phone Number" type="tel" value="@Model.PhoneNumber" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.PhoneNumber)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <p class="text-body-secondary small">
+            You won't set a password here — after signing up, we generate your login credentials and email them to you.
+        </p>
+
+        <sf-button type="submit" variant="primary">Create Account</sf-button>
+    </form>
+
+    <p class="text-center mt-4">
+        Already have an account? <a asp-action="Login">Log in</a>
+    </p>
+</div>

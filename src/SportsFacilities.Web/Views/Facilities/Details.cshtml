@@ -1,0 +1,52 @@
+@model SportsFacilities.Web.Data.Entities.Facility
+@{
+    ViewData["Title"] = Model.Name;
+    var membershipLabel = Model.CoveredByMembership == MembershipType.Gymnasium ? "Gymnasium Membership" : "Golf Membership";
+    var isBookable = Model.CoveredByMembership == MembershipType.Gymnasium;
+}
+
+<a asp-action="Index" class="d-inline-block mb-3">&larr; All Facilities</a>
+
+<h1 class="mb-1">@Model.Name</h1>
+<p class="text-body-secondary">@Model.Description</p>
+<p>Covered by <strong>@membershipLabel</strong></p>
+
+<h2 class="mt-4 mb-3">Listings</h2>
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    @foreach (var listing in Model.Listings.Where(l => l.IsActive).OrderBy(l => l.Name))
+    {
+        <div class="col">
+            <sf-card title="@listing.Name">
+                @if (listing.Capacity is not null)
+                {
+                    <p class="text-body-secondary">Capacity: @listing.Capacity per hourly slot</p>
+                }
+                else
+                {
+                    <p class="text-body-secondary">Capacity information available at the facility.</p>
+                }
+                @if (isBookable)
+                {
+                    <sf-button variant="primary" size="sm" href="@Url.Action("Create", "Bookings", new { listingId = listing.Id })">
+                        Book Now
+                    </sf-button>
+                }
+            </sf-card>
+        </div>
+    }
+</div>
+
+@if (isBookable)
+{
+    <div class="alert alert-light border mt-4">
+        <strong>Schedule:</strong> Sports facilities operate on hourly slots (4–5 PM, 5–6 PM,
+        6–7 PM, 7–8 PM). Pick a listing above to check availability and book.
+    </div>
+}
+else
+{
+    <div class="alert alert-light border mt-4">
+        Golf booking isn't available in this prototype — this section is for course
+        information, timings, pricing, and membership details only.
+    </div>
+}

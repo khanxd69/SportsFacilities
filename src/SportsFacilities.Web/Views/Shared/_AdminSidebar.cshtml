@@ -1,0 +1,30 @@
+@model SportsFacilities.Web.Constants.AdminRole
+@{
+    // Admin sidebar, scoped by role per Dev-Docs §50 (Head of Sports / Chief / Staff each see
+    // a different nav). Placeholder links until Phase 11-13 build these dashboards.
+    var items = Model switch
+    {
+        AdminRole.HeadOfSports =>
+        [
+            "Dashboard", "Facilities / Listings", "Members", "Membership Applications",
+            "Memberships", "Bookings", "Chiefs", "Staff", "Attendance", "Revenue", "Reports", "Audit Logs"
+        ],
+        AdminRole.Chief =>
+        [
+            "Dashboard", "My Facility", "Listings", "Bookings", "Memberships",
+            "Applications", "Staff", "Staff Permissions", "Attendance", "Reports"
+        ],
+        AdminRole.Staff =>
+        [
+            "Dashboard", "Assigned Listings", "Today's Bookings", "Upcoming Bookings",
+            "Create Booking", "Cash / Offline Booking", "Active Members", "My Attendance"
+        ],
+        _ => new string[0]
+    };
+}
+<div class="list-group">
+    @foreach (var item in items)
+    {
+        <a href="#" class="list-group-item list-group-item-action disabled" title="Coming in a later phase">@item</a>
+    }
+</div>

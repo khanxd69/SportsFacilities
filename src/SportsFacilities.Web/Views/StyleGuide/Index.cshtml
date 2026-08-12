@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Style Guide";
+}
+
+<h1>Design System — Style Guide</h1>
+<p class="text-body-secondary">Phase 2 reference: every shared component with sample data. Not a real feature page.</p>
+
+<h2 class="mt-5">Buttons</h2>
+<div class="d-flex gap-2 flex-wrap">
+    <sf-button variant="primary">Primary</sf-button>
+    <sf-button variant="secondary">Secondary</sf-button>
+    <sf-button variant="outline-primary">Outline</sf-button>
+    <sf-button variant="danger">Danger</sf-button>
+    <sf-button variant="success" size="sm">Small Success</sf-button>
+    <sf-button variant="primary" size="lg">Large Primary</sf-button>
+    <sf-button variant="secondary" disabled="true">Disabled</sf-button>
+    <sf-button variant="primary" href="/StyleGuide">Link Styled as Button</sf-button>
+</div>
+
+<h2 class="mt-5">Status Badges</h2>
+<div class="d-flex gap-2 flex-wrap">
+    <sf-status-badge status="Active" />
+    <sf-status-badge status="Pending" />
+    <sf-status-badge status="Expired" />
+    <sf-status-badge status="GracePeriod" />
+    <sf-status-badge status="Cancelled" />
+    <sf-status-badge status="Rejected" />
+    <sf-status-badge status="Confirmed" />
+    <sf-status-badge status="Available" />
+    <sf-status-badge status="Unavailable" />
+</div>
+
+<h2 class="mt-5">Inputs</h2>
+<div style="max-width: 400px;">
+    <sf-input name="FullName" label="Full Name" required="true" />
+    <sf-input name="Email" label="Email Address" type="email" help-text="We'll send your credentials here." />
+    <sf-input name="PNumber" label="P Number" error-message="P Number is required for students." />
+</div>
+
+<h2 class="mt-5">Select</h2>
+<div style="max-width: 400px;">
+    <sf-select name="Category" label="Customer Category" options="ViewBag.CategoryOptions" />
+</div>
+
+<h2 class="mt-5">Cards</h2>
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    <div class="col">
+        <sf-card title="Badminton" subtitle="Gymnasium Facility">
+            <p>Hourly slots, capacity-based booking.</p>
+            <sf-status-badge status="Active" />
+        </sf-card>
+    </div>
+    <div class="col">
+        <sf-card title="18-Hole Golf Course" subtitle="Golf Facility">
+            <p>Information/discovery listing for the prototype.</p>
+            <sf-status-badge status="Available" />
+        </sf-card>
+    </div>
+</div>
+
+<h2 class="mt-5">Modal</h2>
+<sf-modal id="sampleModal" title="Reject Membership Application" trigger-text="Open Sample Modal"
+          trigger-variant="danger" confirm-text="Reject" confirm-variant="danger">
+    <p>This modal shows the shared shell — trigger button, header, body, and footer actions.</p>
+</sf-modal>
+
+<h2 class="mt-5">Table</h2>
+<partial name="Components/_Table" model="ViewBag.SampleTable" />
+
+<h2 class="mt-5">Customer Sidebar</h2>
+<div style="max-width: 300px;">
+    <partial name="_CustomerSidebar" />
+</div>
+
+<h2 class="mt-5">Admin Sidebar — by role</h2>
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    <div class="col">
+        <h6>Head of Sports</h6>
+        <partial name="_AdminSidebar" model="AdminRole.HeadOfSports" />
+    </div>
+    <div class="col">
+        <h6>Chief</h6>
+        <partial name="_AdminSidebar" model="AdminRole.Chief" />
+    </div>
+    <div class="col">
+        <h6>Staff</h6>
+        <partial name="_AdminSidebar" model="AdminRole.Staff" />
+    </div>
+</div>

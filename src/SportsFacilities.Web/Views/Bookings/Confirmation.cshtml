@@ -1,0 +1,26 @@
+@model SportsFacilities.Web.Data.Entities.Booking
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Booking Confirmed";
+}
+
+<div class="col-lg-6 mx-auto text-center">
+    <h1 class="mb-3">Booking Confirmed</h1>
+    <sf-status-badge status="@Model.Status.ToString()" />
+
+    <dl class="row mt-4 text-start">
+        <dt class="col-sm-4">Listing</dt>
+        <dd class="col-sm-8">@Model.Listing?.Name</dd>
+
+        <dt class="col-sm-4">Date</dt>
+        <dd class="col-sm-8">@Model.Date.ToString("dddd, MMMM d, yyyy")</dd>
+
+        <dt class="col-sm-4">Time</dt>
+        <dd class="col-sm-8">@Model.StartTime.ToString("h:mm tt") - @Model.EndTime.ToString("h:mm tt")</dd>
+
+        <dt class="col-sm-4">Price</dt>
+        <dd class="col-sm-8">PKR @Model.Price.ToString("0.##")</dd>
+    </dl>
+
+    <sf-button variant="primary" href="@Url.Action("Mine")">View My Bookings</sf-button>
+</div>

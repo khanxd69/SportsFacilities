@@ -1,0 +1,48 @@
+@model SportsFacilities.Web.Models.Account.RegisterStudentViewModel
+@{
+    var categoryLabel = Model.Category == CustomerCategory.BachelorStudent ? "Bachelor Student" : "Master Student";
+    ViewData["Title"] = $"Sign Up — {categoryLabel}";
+}
+
+<div class="col-lg-6 mx-auto">
+    <h1 class="text-center mb-4">Sign Up — @categoryLabel</h1>
+
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+    {
+        <div class="alert alert-danger">
+            @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+            {
+                <div>@error.ErrorMessage</div>
+            }
+        </div>
+    }
+
+    <form asp-action="RegisterStudent" method="post">
+        <input type="hidden" asp-for="Category" />
+
+        <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-input name="PNumber" label="P Number" value="@Model.PNumber" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.PNumber)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-input name="Email" label="Email Address" type="email" value="@Model.Email" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.Email)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-input name="Designation" label="Designation" value="@Model.Designation" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.Designation)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-input name="PhoneNumber" label="Phone Number" type="tel" value="@Model.PhoneNumber" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.PhoneNumber)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <p class="text-body-secondary small">
+            You won't set a password here — after signing up, we generate your login credentials and email them to you.
+        </p>
+
+        <sf-button type="submit" variant="primary">Create Account</sf-button>
+    </form>
+
+    <p class="text-center mt-4">
+        Already have an account? <a asp-action="Login">Log in</a>
+    </p>
+</div>

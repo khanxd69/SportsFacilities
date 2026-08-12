@@ -1,0 +1,15 @@
+@{
+    // Customer dashboard sidebar (Dev-Docs §50). Home/Profile (Phase 5), Facilities (Phase 6),
+    // Bookings/My Bookings (Phase 7), and Memberships/My Membership (Phase 8) are all real now.
+    // "Bookings"/"My Bookings" share one booking-history page; "Memberships"/"My Membership"
+    // share plan discovery — application status shows on that same page once you've applied.
+}
+<div class="list-group">
+    <a asp-controller="Dashboard" asp-action="Index" class="list-group-item list-group-item-action">Home</a>
+    <a asp-controller="Facilities" asp-action="Index" class="list-group-item list-group-item-action">Facilities</a>
+    <a asp-controller="Memberships" asp-action="Index" class="list-group-item list-group-item-action">Memberships</a>
+    <a asp-controller="Bookings" asp-action="Mine" class="list-group-item list-group-item-action">Bookings</a>
+    <a asp-controller="Memberships" asp-action="Index" class="list-group-item list-group-item-action">My Membership</a>
+    <a asp-controller="Bookings" asp-action="Mine" class="list-group-item list-group-item-action">My Bookings</a>
+    <a asp-controller="Dashboard" asp-action="Profile" class="list-group-item list-group-item-action">Profile</a>
+</div>

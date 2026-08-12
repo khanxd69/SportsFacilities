@@ -1,8 +1,87 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model IReadOnlyList<SportsFacilities.Web.Data.Entities.Facility>
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="text-center py-5 mb-5 bg-light rounded-3">
+    <h1 class="display-4 fw-bold">Sports Facilities Management &amp; Booking Platform</h1>
+    <p class="lead col-lg-8 mx-auto">
+        Discover facilities, apply for membership, and book your slot — all in one place.
+    </p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
+        <sf-button variant="primary" size="lg" href="#facilities">Browse Facilities</sf-button>
+        <sf-button variant="outline-primary" size="lg" href="#memberships">Explore Memberships</sf-button>
+    </div>
+</section>
+
+<section class="text-center mb-5">
+    @foreach (var facility in Model)
+    {
+        <a href="#facility-@facility.Id" class="badge rounded-pill text-bg-secondary text-decoration-none p-2 px-3 mx-1 fs-6">@facility.Name</a>
+    }
+</section>
+
+<section id="facilities" class="mb-5">
+    <h2 class="text-center mb-4">Featured Facilities</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var facility in Model)
+        {
+            <div class="col" id="facility-@facility.Id">
+                <sf-card title="@facility.Name" subtitle="@facility.Listings.Count listings">
+                    <p>@facility.Description</p>
+                    <p class="text-body-secondary small mb-3">@string.Join(", ", facility.Listings.Select(l => l.Name))</p>
+                    <sf-button variant="outline-primary" size="sm" href="@Url.Action("Details", "Facilities", new { id = facility.Id })">
+                        View Listings
+                    </sf-button>
+                </sf-card>
+            </div>
+        }
+    </div>
+</section>
+
+<section id="how-it-works" class="mb-5">
+    <h2 class="text-center mb-4">How It Works</h2>
+    <div class="row row-cols-1 row-cols-md-4 g-4 text-center">
+        <div class="col">
+            <div class="fs-1 fw-bold text-primary">1</div>
+            <h5>Sign Up</h5>
+            <p class="text-body-secondary">Register as a Bachelor Student, Master Student, or Outsider.</p>
+        </div>
+        <div class="col">
+            <div class="fs-1 fw-bold text-primary">2</div>
+            <h5>Browse</h5>
+            <p class="text-body-secondary">Explore facilities, listings, and membership options.</p>
+        </div>
+        <div class="col">
+            <div class="fs-1 fw-bold text-primary">3</div>
+            <h5>Apply or Book</h5>
+            <p class="text-body-secondary">Apply for membership, or book a paid slot directly.</p>
+        </div>
+        <div class="col">
+            <div class="fs-1 fw-bold text-primary">4</div>
+            <h5>Play</h5>
+            <p class="text-body-secondary">Show up and enjoy your slot or membership access.</p>
+        </div>
+    </div>
+</section>
+
+<section id="memberships" class="mb-5">
+    <h2 class="text-center mb-4">Memberships</h2>
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        <div class="col">
+            <sf-card title="Gymnasium Membership">
+                <p>Covers the Gymnasium and Squash &amp; Outdoor Sports facilities — badminton, basketball, table tennis, gym, swimming, volleyball, padel, tennis, squash, football, cricket, and more.</p>
+                <sf-status-badge status="Available" />
+            </sf-card>
+        </div>
+        <div class="col">
+            <sf-card title="Golf Membership">
+                <p>Covers the 18-Hole Golf Course and Golf Range. Eligibility rules are defined by the organization.</p>
+                <sf-status-badge status="Available" />
+            </sf-card>
+        </div>
+    </div>
+    <div class="text-center mt-4">
+        <sf-button variant="primary" href="@Url.Action("Index", "Memberships")">Apply for Membership</sf-button>
+    </div>
+</section>

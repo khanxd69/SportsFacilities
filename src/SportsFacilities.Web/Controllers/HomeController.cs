@@ -1,14 +1,21 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SportsFacilities.Web.Data;
 using SportsFacilities.Web.Models;
 
 namespace SportsFacilities.Web.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ApplicationDbContext db) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var facilities = await db.Facilities
+            .Where(f => f.IsActive)
+            .Include(f => f.Listings)
+            .OrderBy(f => f.Name)
+            .ToListAsync();
+        return View(facilities);
     }
 
     public IActionResult Privacy()

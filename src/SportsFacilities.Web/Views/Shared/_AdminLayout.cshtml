@@ -1,0 +1,40 @@
+@using SportsFacilities.Web.Constants
+@{
+    // Shell for future Head of Sports / Chief / Staff dashboards (Phase 11-13). A page using
+    // this layout must set ViewData["AdminRole"] to an AdminRole so the sidebar knows which
+    // nav to render.
+    var role = (AdminRole)(ViewData["AdminRole"] ?? AdminRole.Staff);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SportsFacilities.Web Admin</title>
+    <link rel="stylesheet" href="~/dist/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SportsFacilities.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-dark bg-dark box-shadow mb-3">
+            <div class="container-fluid">
+                <span class="navbar-brand">Sports Facilities Admin — @role</span>
+            </div>
+        </nav>
+    </header>
+    <div class="container-fluid">
+        <div class="row">
+            <aside class="col-12 col-md-3 col-lg-2 mb-3">
+                <partial name="_AdminSidebar" model="role" />
+            </aside>
+            <main role="main" class="col-12 col-md-9 col-lg-10">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <partial name="_Footer" />
+    <script src="~/dist/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

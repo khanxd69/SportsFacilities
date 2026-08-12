@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<div class="col-lg-8 mx-auto">
+    <h1 class="text-center mb-2">Sign Up</h1>
+    <p class="text-center text-body-secondary mb-4">Choose the account type that matches you.</p>
+
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        <div class="col">
+            <sf-card title="Bachelor Student" subtitle="P Number required">
+                <p>For currently enrolled Bachelor students. Eligible for family membership.</p>
+                <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.BachelorStudent })">
+                    Continue
+                </sf-button>
+            </sf-card>
+        </div>
+        <div class="col">
+            <sf-card title="Master Student" subtitle="P Number required">
+                <p>For currently enrolled Master students. Eligible for family membership.</p>
+                <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.MasterStudent })">
+                    Continue
+                </sf-button>
+            </sf-card>
+        </div>
+        <div class="col">
+            <sf-card title="Outsider" subtitle="No P Number needed">
+                <p>For everyone outside the organization. No family membership; can book with or without membership.</p>
+                <sf-button variant="primary" href="@Url.Action("RegisterOutsider")">Continue</sf-button>
+            </sf-card>
+        </div>
+    </div>
+
+    <p class="text-center mt-4">
+        Already have an account? <a asp-action="Login">Log in</a>
+    </p>
+</div>
