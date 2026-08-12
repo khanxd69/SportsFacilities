@@ -1,0 +1,32 @@
+@{
+    Layout = "_AdminLayout";
+    var customer = (SportsFacilities.Web.Data.Entities.User)ViewBag.Customer;
+    var assignedListings = (List<SportsFacilities.Web.Data.Entities.Listing>)ViewBag.AssignedListings;
+    ViewData["Title"] = $"Book for {customer.FullName}";
+}
+
+<a asp-action="SearchMembers" class="d-inline-block mb-3">&larr; Search Members</a>
+
+<h1 class="mb-1">Book for @customer.FullName</h1>
+<p class="text-body-secondary mb-4">@customer.Email &middot; @customer.Category</p>
+
+@if (assignedListings.Count == 0)
+{
+    <p class="text-body-secondary">You don't have any assigned listings yet — ask your Chief.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var listing in assignedListings)
+        {
+            <div class="col">
+                <sf-card title="@listing.Name">
+                    <sf-button variant="primary" size="sm"
+                               href="@Url.Action("CreateOfflineBooking", new { userId = customer.Id, listingId = listing.Id })">
+                        Select
+                    </sf-button>
+                </sf-card>
+            </div>
+        }
+    </div>
+}

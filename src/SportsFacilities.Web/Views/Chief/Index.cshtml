@@ -1,0 +1,25 @@
+@{
+    Layout = "_AdminLayout";
+    var facilities = (List<SportsFacilities.Web.Data.Entities.Facility>)ViewBag.Facilities;
+    var pendingCount = (int)ViewBag.PendingCount;
+}
+
+<h1 class="mb-1">Chief Dashboard</h1>
+<p class="text-body-secondary mb-4">
+    Responsible for: @string.Join(", ", facilities.Select(f => f.Name))
+</p>
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    <div class="col">
+        <sf-card title="Pending Membership Applications">
+            <p class="fs-3 mb-2">@pendingCount</p>
+            <sf-button variant="primary" href="@Url.Action("Applications")">Review Applications</sf-button>
+        </sf-card>
+    </div>
+    <div class="col">
+        <sf-card title="Listings">
+            <p class="text-body-secondary mb-2">Manage capacity, status, and pricing.</p>
+            <sf-button variant="primary" href="@Url.Action("Listings")">Manage Listings</sf-button>
+        </sf-card>
+    </div>
+</div>

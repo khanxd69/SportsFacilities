@@ -47,7 +47,12 @@ public class BookingService(ApplicationDbContext db)
         }).ToList();
     }
 
-    public async Task<BookingResult> CreateBookingAsync(int userId, int listingId, DateOnly date, TimeOnly start, TimeOnly end)
+    // createdByAdminId/recordCashPayment: used by Staff creating an offline booking on a
+    // customer's behalf (§19/§20) — records who made it and a Cash Payment row. Null for a
+    // customer's own self-service booking, which still has no Payment row (no gateway yet).
+    public async Task<BookingResult> CreateBookingAsync(
+        int userId, int listingId, DateOnly date, TimeOnly start, TimeOnly end,
+        int? createdByAdminId = null, bool recordCashPayment = false)
     {
         if (date.ToDateTime(start) <= DateTime.Now)
         {
@@ -107,10 +112,27 @@ public class BookingService(ApplicationDbContext db)
             UserCategory = user.Category,
             BookingType = BookingType.Paid,
             Price = price.Value,
-            Status = BookingStatus.Confirmed
+            Status = BookingStatus.Confirmed,
+            CreatedById = createdByAdminId
         };
         db.Bookings.Add(booking);
         await db.SaveChangesAsync();
+
+        if (recordCashPayment && createdByAdminId is not null)
+        {
+            db.Payments.Add(new Payment
+            {
+                UserId = userId,
+                ReferenceType = PaymentReferenceType.Booking,
+                ReferenceId = booking.Id,
+                Amount = price.Value,
+                Method = PaymentMethod.Cash,
+                Status = PaymentStatus.Completed,
+                RecordedByAdminId = createdByAdminId
+            });
+            await db.SaveChangesAsync();
+        }
+
         await transaction.CommitAsync();
 
         return new BookingResult(true, null, booking);

@@ -20,7 +20,16 @@
 
                 @if (card.ExistingMembership is not null)
                 {
-                    <sf-status-badge status="@card.ExistingMembership.Status.ToString()" />
+                    <p class="mb-2">
+                        <sf-status-badge status="@card.ExistingMembership.Status.ToString()" />
+                        — <strong>@card.ExistingMembership.MemberIdCode</strong>
+                    </p>
+                    @if (card.ExistingMembership.IsFamilyEnabled)
+                    {
+                        <sf-button variant="outline-primary" size="sm" href="@Url.Action("Index", "FamilyMembers")">
+                            Manage Family Members
+                        </sf-button>
+                    }
                 }
                 else if (card.ExistingApplication is not null)
                 {

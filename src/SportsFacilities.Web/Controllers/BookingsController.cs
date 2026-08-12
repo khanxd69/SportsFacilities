@@ -13,7 +13,7 @@ namespace SportsFacilities.Web.Controllers;
 // booking confirms immediately on creation (Payments module is Phase 10). Golf is excluded
 // throughout — the prototype does not implement Golf booking (§40/§41).
 [Authorize(Policy = AuthPolicies.Customer)]
-public class BookingsController(ApplicationDbContext db, BookingService bookingService) : Controller
+public class BookingsController(ApplicationDbContext db, BookingService bookingService, AuditService audit) : Controller
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -80,6 +80,10 @@ public class BookingsController(ApplicationDbContext db, BookingService bookingS
     public async Task<IActionResult> Cancel(int id)
     {
         var result = await bookingService.CancelBookingAsync(id, CurrentUserId);
+        if (result.Success)
+        {
+            await audit.LogAsync(User, "BookingCancelled", "Booking", id, previousState: "Confirmed", newState: "Cancelled");
+        }
         TempData[result.Success ? "BookingCancelled" : "BookingError"] = result.Success ? true : result.Error;
         return RedirectToAction(nameof(Mine));
     }

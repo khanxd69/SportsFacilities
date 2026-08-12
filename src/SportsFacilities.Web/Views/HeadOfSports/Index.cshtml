@@ -1,0 +1,100 @@
+@model SportsFacilities.Web.Models.Admin.HeadOfSportsDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<h1 class="mb-4">Head of Sports Dashboard</h1>
+
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+        <sf-card title="Total Members"><p class="fs-3 mb-0">@Model.TotalMembers</p></sf-card>
+    </div>
+    <div class="col">
+        <sf-card title="Active Memberships"><p class="fs-3 mb-0">@Model.ActiveMemberships</p></sf-card>
+    </div>
+    <div class="col">
+        <sf-card title="Pending Applications"><p class="fs-3 mb-0">@Model.PendingApplications</p></sf-card>
+    </div>
+    <div class="col">
+        <sf-card title="Staff Present Today">
+            <p class="text-body-secondary mb-0 small">Attendance tracking not yet available.</p>
+        </sf-card>
+    </div>
+    <div class="col">
+        <sf-card title="Bookings This Month"><p class="fs-3 mb-0">@Model.BookingsThisMonth</p></sf-card>
+    </div>
+    <div class="col">
+        <sf-card title="Revenue This Month"><p class="fs-3 mb-0">PKR @Model.RevenueThisMonth.ToString("N0")</p></sf-card>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <sf-card title="Facility Usage" subtitle="All-time confirmed bookings">
+            @if (Model.FacilityUsage.Count == 0)
+            {
+                <p class="text-body-secondary fst-italic mb-0">No bookings yet.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var (facilityName, count) in Model.FacilityUsage)
+                    {
+                        <li>@facilityName — @count</li>
+                    }
+                </ul>
+            }
+        </sf-card>
+    </div>
+    <div class="col-md-6">
+        <sf-card title="User Category Distribution">
+            <ul class="list-unstyled mb-0">
+                @foreach (var (category, count) in Model.CategoryDistribution)
+                {
+                    <li>@category — @count</li>
+                }
+            </ul>
+        </sf-card>
+    </div>
+</div>
+
+<h2 class="h5 mt-4 mb-3">Upcoming Bookings</h2>
+@if (Model.UpcomingBookings.Count == 0)
+{
+    <p class="text-body-secondary fst-italic">No upcoming bookings.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Listing</th>
+                    <th scope="col">Customer</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model.UpcomingBookings)
+                {
+                    <tr>
+                        <td>@booking.Date.ToString("MMM d, yyyy")</td>
+                        <td>@booking.StartTime.ToString("h:mm tt")</td>
+                        <td>@booking.Listing?.Name</td>
+                        <td>@booking.User?.FullName</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="d-flex gap-2 flex-wrap mt-3">
+    <sf-button variant="primary" href="@Url.Action("Chiefs")">Manage Chiefs</sf-button>
+    <sf-button variant="outline-primary" href="@Url.Action("Members")">All Members</sf-button>
+    <sf-button variant="outline-primary" href="@Url.Action("Memberships")">All Memberships</sf-button>
+    <sf-button variant="outline-primary" href="@Url.Action("Bookings")">All Bookings</sf-button>
+    <sf-button variant="outline-primary" href="@Url.Action("Applications")">All Applications</sf-button>
+    <sf-button variant="outline-primary" href="@Url.Action("AuditLogs")">Audit Logs</sf-button>
+</div>

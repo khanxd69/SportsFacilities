@@ -1,0 +1,43 @@
+@model List<SportsFacilities.Web.Data.Entities.User>
+@{
+    Layout = "_AdminLayout";
+    string? query = ViewBag.Query;
+}
+
+<h1 class="mb-4">Members</h1>
+
+<form method="get" asp-action="Members" class="row row-cols-lg-auto g-2 align-items-end mb-4">
+    <div class="col-12">
+        <label for="query" class="form-label">Name or Email</label>
+        <input type="text" id="query" name="query" class="form-control" value="@query" />
+    </div>
+    <div class="col-12">
+        <sf-button type="submit" variant="secondary">Search</sf-button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Category</th>
+                <th scope="col">P Number</th>
+                <th scope="col">Joined</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.FullName</td>
+                    <td>@user.Email</td>
+                    <td>@user.Category</td>
+                    <td>@(user.PNumber ?? "—")</td>
+                    <td>@user.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

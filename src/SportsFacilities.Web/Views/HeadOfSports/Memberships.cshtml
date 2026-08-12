@@ -1,0 +1,41 @@
+@model List<SportsFacilities.Web.Data.Entities.Membership>
+@{
+    Layout = "_AdminLayout";
+}
+
+<h1 class="mb-4">Memberships</h1>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary fst-italic">No memberships yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Member ID</th>
+                    <th scope="col">Member</th>
+                    <th scope="col">Plan</th>
+                    <th scope="col">Start</th>
+                    <th scope="col">Expiry</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var membership in Model)
+                {
+                    <tr>
+                        <td>@membership.MemberIdCode</td>
+                        <td>@membership.User?.FullName</td>
+                        <td>@membership.Plan?.Name</td>
+                        <td>@membership.StartDate.ToString("MMM d, yyyy")</td>
+                        <td>@(membership.ExpiryDate?.ToString("MMM d, yyyy") ?? "—")</td>
+                        <td><sf-status-badge status="@membership.Status.ToString()" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

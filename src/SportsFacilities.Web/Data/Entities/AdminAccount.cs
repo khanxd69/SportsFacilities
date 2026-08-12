@@ -16,5 +16,11 @@ public class AdminAccount
     // Forces a password change after first login for accounts created with a temp password
     // (Chief accounts per §36; the seeded default Head of Sports account also starts true).
     public bool MustChangePassword { get; set; } = true;
+
+    // Only set when Role == Staff (§22 "Staff: ... Chief"). A Staff member's facility is
+    // derived via ChiefAdmin -> Facility.ChiefAccountId rather than duplicated here.
+    public int? ChiefAdminId { get; set; }
+    public AdminAccount? ChiefAdmin { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

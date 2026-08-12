@@ -1,0 +1,19 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Staff Created";
+    string? devPassword = ViewBag.DevPassword;
+    int staffId = ViewBag.StaffId;
+}
+
+<h1 class="mb-3">Staff Created</h1>
+<p><strong>@ViewBag.Email</strong> has been added as Staff. Credentials have been emailed.</p>
+
+@if (!string.IsNullOrEmpty(devPassword))
+{
+    <div class="alert alert-warning">
+        <strong>Development only</strong> — temporary password: <code>@devPassword</code>
+    </div>
+}
+
+<sf-button variant="primary" href="@Url.Action("AssignListings", new { id = staffId })">Assign Listings</sf-button>
+<sf-button variant="outline-primary" href="@Url.Action("Staff")">Back to Staff</sf-button>

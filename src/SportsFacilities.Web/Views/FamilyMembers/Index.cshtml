@@ -1,0 +1,67 @@
+@model SportsFacilities.Web.Models.Memberships.FamilyMembersIndexViewModel
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Family Members";
+}
+
+<h1 class="mb-4">Family Members</h1>
+
+@if (TempData["FamilyMemberAdded"] is true)
+{
+    <div class="alert alert-success">Family member added.</div>
+}
+
+@if (!Model.IsCategoryEligible)
+{
+    <p class="text-body-secondary">
+        Family membership is only available for Bachelor and Master Student accounts.
+        Outsider accounts do not include family membership (Dev-Docs §6A.5).
+    </p>
+}
+else if (Model.FamilyEnabledMembership is null)
+{
+    <p class="text-body-secondary">
+        Family members can be added once you have an active membership.
+    </p>
+    <sf-button variant="primary" href="@Url.Action("Index", "Memberships")">View Memberships</sf-button>
+}
+else
+{
+    <p class="text-body-secondary">
+        Membership <strong>@Model.FamilyEnabledMembership.MemberIdCode</strong> —
+        <sf-status-badge status="@Model.FamilyEnabledMembership.Status.ToString()" />
+    </p>
+
+    @if (Model.FamilyMembers.Count == 0)
+    {
+        <p class="text-body-secondary fst-italic">No family members added yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive mb-3">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Relationship</th>
+                        <th scope="col">Card ID</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model.FamilyMembers)
+                    {
+                        <tr>
+                            <td>@member.Name</td>
+                            <td>@member.Relationship</td>
+                            <td>@member.MemberCardCode</td>
+                            <td><sf-status-badge status="@member.Status.ToString()" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <sf-button variant="primary" href="@Url.Action("Add")">Add Family Member</sf-button>
+}

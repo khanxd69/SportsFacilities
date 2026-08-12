@@ -1,5 +1,11 @@
 @{
-    // Customer-facing top nav (Dev-Docs §50 Customer navigation).
+    // Top nav. Customer links (Dev-Docs §50) only show for Customer accounts — Admin
+    // accounts (Head of Sports/Chief/Staff) get a link to their own dashboard instead,
+    // since none of the customer-facing pages apply to them.
+    var isAdmin = User.HasClaim("AccountType", "Admin");
+    var adminHomeController = User.IsInRole(nameof(AdminRole.HeadOfSports)) ? "HeadOfSports"
+        : User.IsInRole(nameof(AdminRole.Chief)) ? "Chief"
+        : "Staff";
 }
 <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
     <div class="container-fluid">
@@ -10,18 +16,27 @@
         </button>
         <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
             <ul class="navbar-nav flex-grow-1">
-                <li class="nav-item">
-                    <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-dark" asp-controller="Facilities" asp-action="Index">Facilities</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-dark" asp-controller="Memberships" asp-action="Index">Memberships</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-dark" asp-controller="Bookings" asp-action="Mine">Bookings</a>
-                </li>
+                @if (!isAdmin)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-controller="Facilities" asp-action="Index">Facilities</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-controller="Memberships" asp-action="Index">Memberships</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-controller="Bookings" asp-action="Mine">Bookings</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-controller="@adminHomeController" asp-action="Index">Dashboard</a>
+                    </li>
+                }
             </ul>
             <ul class="navbar-nav">
                 @if (User.Identity?.IsAuthenticated == true)

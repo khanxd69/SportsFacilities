@@ -1,0 +1,77 @@
+@model List<SportsFacilities.Web.Services.SlotOption>
+@{
+    Layout = "_AdminLayout";
+    var customer = (SportsFacilities.Web.Data.Entities.User)ViewBag.Customer;
+    var listing = (SportsFacilities.Web.Data.Entities.Listing)ViewBag.Listing;
+    var selectedDate = (DateOnly)ViewBag.SelectedDate;
+    var minDate = (DateOnly)ViewBag.MinDate;
+    var maxDate = (DateOnly)ViewBag.MaxDate;
+    ViewData["Title"] = $"Book {listing.Name} for {customer.FullName}";
+}
+
+<a asp-action="CreateOfflineBooking" asp-route-userId="@customer.Id" class="d-inline-block mb-3">&larr; Choose a different listing</a>
+
+<h1 class="mb-1">Book @listing.Name for @customer.FullName</h1>
+<p class="text-body-secondary mb-4">Payment method: Cash (recorded by you)</p>
+
+@if (TempData["BookingError"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<form method="get" asp-action="CreateOfflineBooking" class="row row-cols-lg-auto g-2 align-items-end mb-4">
+    <input type="hidden" name="userId" value="@customer.Id" />
+    <input type="hidden" name="listingId" value="@listing.Id" />
+    <div class="col-12">
+        <label for="date" class="form-label">Date</label>
+        <input type="date" id="date" name="date" class="form-control" value="@selectedDate.ToString("yyyy-MM-dd")"
+               min="@minDate.ToString("yyyy-MM-dd")" max="@maxDate.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-12">
+        <sf-button type="submit" variant="secondary">Check Availability</sf-button>
+    </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    @foreach (var slot in Model)
+    {
+        <div class="col">
+            <div class="card">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>@slot.Start.ToString("h:mm tt") - @slot.End.ToString("h:mm tt")</strong>
+                        <div class="text-body-secondary small">
+                            @if (slot.Price is not null)
+                            {
+                                <text>PKR @slot.Price.Value.ToString("0.##")</text>
+                            }
+                            else
+                            {
+                                <text>Pricing not yet configured</text>
+                            }
+                            @if (slot.RemainingCapacity is int remaining)
+                            {
+                                <text> &middot; @remaining spot(s) left</text>
+                            }
+                        </div>
+                    </div>
+                    @if (!slot.IsBookable)
+                    {
+                        <sf-status-badge status="Unavailable" />
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="BookOffline">
+                            <input type="hidden" name="userId" value="@customer.Id" />
+                            <input type="hidden" name="listingId" value="@listing.Id" />
+                            <input type="hidden" name="date" value="@selectedDate.ToString("yyyy-MM-dd")" />
+                            <input type="hidden" name="start" value="@slot.Start.ToString("HH:mm")" />
+                            <input type="hidden" name="end" value="@slot.End.ToString("HH:mm")" />
+                            <sf-button type="submit" variant="primary" size="sm">Book &amp; Record Cash</sf-button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

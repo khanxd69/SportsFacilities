@@ -1,0 +1,26 @@
+@model SportsFacilities.Web.Models.Admin.CreateStaffViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Create Staff";
+}
+
+<a asp-action="Staff" class="d-inline-block mb-3">&larr; Staff</a>
+
+<h1 class="mb-4">Create Staff</h1>
+
+<div class="col-lg-6">
+    <form asp-action="CreateStaff" method="post">
+        <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-input name="Email" label="Email Address" type="email" value="@Model.Email" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.Email)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <p class="text-body-secondary small">
+            A temporary password will be generated and emailed — Staff must change it on first login.
+            You'll assign listings to them next.
+        </p>
+
+        <sf-button type="submit" variant="primary">Create Staff</sf-button>
+    </form>
+</div>

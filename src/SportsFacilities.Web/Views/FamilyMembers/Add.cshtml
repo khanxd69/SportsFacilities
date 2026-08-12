@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model SportsFacilities.Web.Models.Memberships.AddFamilyMemberViewModel
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "Add Family Member";
+    var relationshipOptions = Enum.GetValues<FamilyRelationship>()
+        .Select(r => new SelectListItem(r.ToString(), r.ToString()))
+        .ToList();
+}
+
+<a asp-action="Index" class="d-inline-block mb-3">&larr; Family Members</a>
+
+<h1 class="mb-4">Add Family Member</h1>
+
+<div class="col-lg-6">
+    <form asp-action="Add" method="post">
+        <input type="hidden" asp-for="MembershipId" />
+
+        <sf-input name="Name" label="Full Name" value="@Model.Name" required="true"
+                  error-message="@ViewData.ModelState[nameof(Model.Name)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+        <sf-select name="Relationship" label="Relationship" options="relationshipOptions"
+                   selected-value="@Model.Relationship.ToString()" required="true" />
+
+        <sf-button type="submit" variant="primary">Add Family Member</sf-button>
+    </form>
+</div>

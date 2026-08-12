@@ -1,0 +1,57 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model List<SportsFacilities.Web.Data.Entities.Booking>
+@{
+    Layout = "_AdminLayout";
+    string? selectedStatus = ViewBag.SelectedStatus;
+    var statusOptions = Enum.GetValues<BookingStatus>().Select(s => new SelectListItem(s.ToString(), s.ToString())).ToList();
+}
+
+<h1 class="mb-4">Bookings</h1>
+
+<form method="get" asp-action="Bookings" class="row row-cols-lg-auto g-2 align-items-end mb-4">
+    <div class="col-12">
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">All</option>
+            @foreach (var option in statusOptions)
+            {
+                <option value="@option.Value" selected="@(option.Value == selectedStatus)">@option.Text</option>
+            }
+        </select>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary fst-italic">No bookings match.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Listing</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model)
+                {
+                    <tr>
+                        <td>@booking.Date.ToString("MMM d, yyyy")</td>
+                        <td>@booking.StartTime.ToString("h:mm tt")</td>
+                        <td>@booking.Listing?.Name</td>
+                        <td>@booking.User?.FullName</td>
+                        <td>PKR @booking.Price.ToString("0.##")</td>
+                        <td><sf-status-badge status="@booking.Status.ToString()" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

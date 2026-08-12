@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +18,8 @@ public class AccountController(
     IPasswordHasher<User> userPasswordHasher,
     IPasswordHasher<AdminAccount> adminPasswordHasher,
     IEmailSender emailSender,
-    IWebHostEnvironment environment) : Controller
+    IWebHostEnvironment environment,
+    AuditService audit) : Controller
 {
     // Dev-Docs architecture-checkpoint.md §6D — public entry point, routes to a customer
     // category before showing the matching registration form.
@@ -215,6 +217,48 @@ public class AccountController(
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 
+        // Chief accounts (and the seeded Head of Sports account) start with a temp
+        // credential and must change it on first login (§36).
+        if (admin.MustChangePassword)
+        {
+            return RedirectToAction(nameof(ChangePassword));
+        }
+        return RedirectToAction("Index", "Home");
+    }
+
+    [HttpGet]
+    [Authorize(Policy = AuthPolicies.Admin)]
+    public IActionResult ChangePassword() => View(new ChangePasswordViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = AuthPolicies.Admin)]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var admin = await db.AdminAccounts.FindAsync(adminId);
+        if (admin is null)
+        {
+            return NotFound();
+        }
+
+        if (adminPasswordHasher.VerifyHashedPassword(admin, admin.PasswordHash, model.CurrentPassword) == PasswordVerificationResult.Failed)
+        {
+            ModelState.AddModelError(nameof(model.CurrentPassword), "Current password is incorrect.");
+            return View(model);
+        }
+
+        admin.PasswordHash = adminPasswordHasher.HashPassword(admin, model.NewPassword);
+        admin.MustChangePassword = false;
+        await db.SaveChangesAsync();
+        await audit.LogAsync(User, "PasswordChanged", "AdminAccount", admin.Id);
+
+        TempData["PasswordChanged"] = true;
         return RedirectToAction("Index", "Home");
     }
 

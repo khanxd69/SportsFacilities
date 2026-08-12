@@ -1,0 +1,51 @@
+@model List<SportsFacilities.Web.Data.Entities.AdminAccount>
+@{
+    Layout = "_AdminLayout";
+    var permissionCounts = (Dictionary<int, int>)ViewBag.PermissionCounts;
+}
+
+<h1 class="mb-4">Staff</h1>
+
+@if (TempData["ReviewSuccess"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<sf-button variant="primary" href="@Url.Action("CreateStaff")">Create Staff</sf-button>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary fst-italic mt-3">No Staff yet.</p>
+}
+else
+{
+    <div class="table-responsive mt-3">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Assigned Listings</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var staff in Model)
+                {
+                    <tr>
+                        <td>@staff.FullName</td>
+                        <td>@staff.Email</td>
+                        <td>@(permissionCounts.GetValueOrDefault(staff.Id))</td>
+                        <td>@(staff.MustChangePassword ? "Pending first login" : "Active")</td>
+                        <td>
+                            <sf-button variant="outline-primary" size="sm" href="@Url.Action("AssignListings", new { id = staff.Id })">
+                                Assign Listings
+                            </sf-button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

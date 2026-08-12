@@ -20,6 +20,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<MembershipApplication> MembershipApplications => Set<MembershipApplication>();
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<Membership> Memberships => Set<Membership>();
+    public DbSet<FamilyMember> FamilyMembers => Set<FamilyMember>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<StaffListingPermission> StaffListingPermissions => Set<StaffListingPermission>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -115,5 +119,48 @@ public class ApplicationDbContext : DbContext
             .WithMany()
             .HasForeignKey(m => m.PlanId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<FamilyMember>()
+            .HasIndex(f => f.MemberCardCode)
+            .IsUnique();
+        modelBuilder.Entity<FamilyMember>()
+            .HasOne(f => f.Membership)
+            .WithMany()
+            .HasForeignKey(f => f.MembershipId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<AdminAccount>()
+            .HasOne(a => a.ChiefAdmin)
+            .WithMany()
+            .HasForeignKey(a => a.ChiefAdminId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Payment>()
+            .HasOne(p => p.User)
+            .WithMany()
+            .HasForeignKey(p => p.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Payment>()
+            .HasOne(p => p.RecordedByAdmin)
+            .WithMany()
+            .HasForeignKey(p => p.RecordedByAdminId)
+            .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<Payment>()
+            .Property(p => p.Amount)
+            .HasPrecision(10, 2);
+
+        modelBuilder.Entity<StaffListingPermission>()
+            .HasOne(s => s.StaffAdmin)
+            .WithMany()
+            .HasForeignKey(s => s.StaffAdminId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<StaffListingPermission>()
+            .HasOne(s => s.Listing)
+            .WithMany()
+            .HasForeignKey(s => s.ListingId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<StaffListingPermission>()
+            .HasIndex(s => new { s.StaffAdminId, s.ListingId })
+            .IsUnique();
     }
 }

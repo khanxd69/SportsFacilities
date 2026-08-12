@@ -1,0 +1,42 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model SportsFacilities.Web.Models.Admin.CreateChiefViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Create Chief";
+    var availableFacilities = (List<SportsFacilities.Web.Data.Entities.Facility>)ViewBag.AvailableFacilities;
+    var facilityOptions = availableFacilities.Select(f => new SelectListItem(f.Name, f.Id.ToString())).ToList();
+}
+
+<a asp-action="Chiefs" class="d-inline-block mb-3">&larr; Chiefs</a>
+
+<h1 class="mb-4">Create Chief</h1>
+
+@if (availableFacilities.Count == 0)
+{
+    <p class="text-body-secondary">Every facility already has a Chief assigned.</p>
+}
+else
+{
+    <div class="col-lg-6">
+        <form asp-action="CreateChief" method="post">
+            <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
+                      error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+            <sf-input name="Email" label="Email Address" type="email" value="@Model.Email" required="true"
+                      error-message="@ViewData.ModelState[nameof(Model.Email)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+            <sf-select name="FacilityId" label="Facility" options="facilityOptions"
+                       selected-value="@(Model.FacilityId == 0 ? null : Model.FacilityId.ToString())" required="true" />
+            @if (ViewData.ModelState[nameof(Model.FacilityId)]?.Errors.FirstOrDefault()?.ErrorMessage is string facilityError)
+            {
+                <div class="text-danger small mb-3">@facilityError</div>
+            }
+
+            <p class="text-body-secondary small">
+                A temporary password will be generated and emailed — the Chief must change it on first login.
+            </p>
+
+            <sf-button type="submit" variant="primary">Create Chief</sf-button>
+        </form>
+    </div>
+}

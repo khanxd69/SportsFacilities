@@ -19,6 +19,7 @@ builder.Services.AddScoped<IPasswordHasher<AdminAccount>, PasswordHasher<AdminAc
 builder.Services.AddScoped<IEmailSender, MockEmailSender>();
 builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<DocumentStorageService>();
+builder.Services.AddScoped<AuditService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -31,7 +32,10 @@ builder.Services
 
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(AuthPolicies.Customer, policy => policy.RequireClaim("AccountType", "Customer"))
-    .AddPolicy(AuthPolicies.Admin, policy => policy.RequireClaim("AccountType", "Admin"));
+    .AddPolicy(AuthPolicies.Admin, policy => policy.RequireClaim("AccountType", "Admin"))
+    .AddPolicy(AuthPolicies.HeadOfSports, policy => policy.RequireClaim(System.Security.Claims.ClaimTypes.Role, nameof(AdminRole.HeadOfSports)))
+    .AddPolicy(AuthPolicies.Chief, policy => policy.RequireClaim(System.Security.Claims.ClaimTypes.Role, nameof(AdminRole.Chief)))
+    .AddPolicy(AuthPolicies.Staff, policy => policy.RequireClaim(System.Security.Claims.ClaimTypes.Role, nameof(AdminRole.Staff)));
 
 var app = builder.Build();
 

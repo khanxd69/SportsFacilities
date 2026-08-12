@@ -1,0 +1,40 @@
+@model List<SportsFacilities.Web.Data.Entities.MembershipApplication>
+@{
+    Layout = "_AdminLayout";
+}
+
+<h1 class="mb-4">Membership Applications</h1>
+<p class="text-body-secondary">
+    System-wide overview. Chiefs own the actual review/approval action for their facility's membership types.
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary fst-italic">No applications yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Applicant</th>
+                    <th scope="col">Plan</th>
+                    <th scope="col">Submitted</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var application in Model)
+                {
+                    <tr>
+                        <td>@application.User?.FullName</td>
+                        <td>@application.Plan?.Name</td>
+                        <td>@application.SubmittedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+                        <td><sf-status-badge status="@application.Status.ToString()" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

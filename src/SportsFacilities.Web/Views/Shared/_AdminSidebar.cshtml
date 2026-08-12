@@ -1,30 +1,62 @@
 @model SportsFacilities.Web.Constants.AdminRole
 @{
-    // Admin sidebar, scoped by role per Dev-Docs §50 (Head of Sports / Chief / Staff each see
-    // a different nav). Placeholder links until Phase 11-13 build these dashboards.
-    var items = Model switch
+    // Admin sidebar, scoped by role per Dev-Docs §50. Dashboard/Chiefs (Head of Sports) and
+    // Dashboard/Applications (Chief) are real now; the rest stay disabled placeholders until
+    // their own phase (Facility/listing management, Staff module, reporting, audit, etc).
+    List<(string Label, string? Controller, string? Action)> items = Model switch
     {
         AdminRole.HeadOfSports =>
         [
-            "Dashboard", "Facilities / Listings", "Members", "Membership Applications",
-            "Memberships", "Bookings", "Chiefs", "Staff", "Attendance", "Revenue", "Reports", "Audit Logs"
+            ("Dashboard", "HeadOfSports", "Index"),
+            ("Facilities / Listings", null, null),
+            ("Members", "HeadOfSports", "Members"),
+            ("Membership Applications", "HeadOfSports", "Applications"),
+            ("Memberships", "HeadOfSports", "Memberships"),
+            ("Bookings", "HeadOfSports", "Bookings"),
+            ("Chiefs", "HeadOfSports", "Chiefs"),
+            ("Staff", null, null),
+            ("Attendance", null, null),
+            ("Revenue", null, null),
+            ("Reports", null, null),
+            ("Audit Logs", "HeadOfSports", "AuditLogs")
         ],
         AdminRole.Chief =>
         [
-            "Dashboard", "My Facility", "Listings", "Bookings", "Memberships",
-            "Applications", "Staff", "Staff Permissions", "Attendance", "Reports"
+            ("Dashboard", "Chief", "Index"),
+            ("My Facility", null, null),
+            ("Listings", "Chief", "Listings"),
+            ("Bookings", null, null),
+            ("Memberships", null, null),
+            ("Applications", "Chief", "Applications"),
+            ("Staff", "Chief", "Staff"),
+            ("Staff Permissions", "Chief", "Staff"),
+            ("Attendance", null, null),
+            ("Reports", null, null)
         ],
         AdminRole.Staff =>
         [
-            "Dashboard", "Assigned Listings", "Today's Bookings", "Upcoming Bookings",
-            "Create Booking", "Cash / Offline Booking", "Active Members", "My Attendance"
+            ("Dashboard", "Staff", "Index"),
+            ("Assigned Listings", "Staff", "Index"),
+            ("Today's Bookings", "Staff", "Index"),
+            ("Upcoming Bookings", null, null),
+            ("Create Booking", "Staff", "SearchMembers"),
+            ("Cash / Offline Booking", "Staff", "SearchMembers"),
+            ("Active Members", "Staff", "SearchMembers"),
+            ("My Attendance", null, null)
         ],
-        _ => new string[0]
+        _ => []
     };
 }
 <div class="list-group">
-    @foreach (var item in items)
+    @foreach (var (label, controller, action) in items)
     {
-        <a href="#" class="list-group-item list-group-item-action disabled" title="Coming in a later phase">@item</a>
+        @if (controller is not null)
+        {
+            <a asp-controller="@controller" asp-action="@action" class="list-group-item list-group-item-action">@label</a>
+        }
+        else
+        {
+            <a href="#" class="list-group-item list-group-item-action disabled" title="Coming in a later phase">@label</a>
+        }
     }
 </div>

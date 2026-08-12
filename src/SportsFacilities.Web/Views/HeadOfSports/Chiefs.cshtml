@@ -1,0 +1,42 @@
+@model List<SportsFacilities.Web.Data.Entities.AdminAccount>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Chiefs";
+    var facilities = (List<SportsFacilities.Web.Data.Entities.Facility>)ViewBag.Facilities;
+}
+
+<h1 class="mb-4">Chiefs</h1>
+
+<sf-button variant="primary" href="@Url.Action("CreateChief")">Create Chief</sf-button>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary fst-italic mt-3">No Chiefs yet.</p>
+}
+else
+{
+    <div class="table-responsive mt-3">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Facility</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var chief in Model)
+                {
+                    var facility = facilities.FirstOrDefault(f => f.ChiefAccountId == chief.Id);
+                    <tr>
+                        <td>@chief.FullName</td>
+                        <td>@chief.Email</td>
+                        <td>@(facility?.Name ?? "—")</td>
+                        <td>@(chief.MustChangePassword ? "Pending first login" : "Active")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
