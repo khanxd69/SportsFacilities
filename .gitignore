@@ -1,0 +1,30 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Build output (compiled assets land in wwwroot, source stays tracked)
+**/wwwroot/dist/
+
+# EF Core
+*.mdf
+*.ldf
+
+# Environment / secrets (connection strings live in dotnet user-secrets, not these files)
+appsettings.Local.json
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+*.swp

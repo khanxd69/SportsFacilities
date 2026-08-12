@@ -1,0 +1,23 @@
+{
+  "name": "sportsfacilities.web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "sass ClientApp/styles/site.scss wwwroot/dist/css/site.css --load-path=node_modules --style=compressed --no-source-map",
+    "build:js": "esbuild ClientApp/scripts/site.js --bundle --minify --outfile=wwwroot/dist/js/site.js",
+    "build": "npm run build:css && npm run build:js",
+    "watch:css": "sass ClientApp/styles/site.scss wwwroot/dist/css/site.css --load-path=node_modules --watch",
+    "watch:js": "esbuild ClientApp/scripts/site.js --bundle --outfile=wwwroot/dist/js/site.js --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.8",
+    "esbuild": "^0.28.2",
+    "sass": "^1.102.0"
+  }
+}
