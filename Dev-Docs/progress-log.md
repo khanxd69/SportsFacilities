@@ -65,7 +65,7 @@ dotnet watch run        # hot-reloads Razor/CSS — use this over `dotnet run` f
 PostgreSQL must be running locally; connection string lives in `dotnet user-secrets`, not in any tracked file. EF Core migrations are **not** auto-applied on startup — after pulling schema changes, run `dotnet ef database update` (if `dotnet ef` isn't on PATH, it's installed at `%USERPROFILE%\.dotnet\tools\dotnet-ef.exe`).
 
 ## Git state
-Three commits on `master` as of the last commit: `1ae3fa5` (Phase 1 scaffold), `1a15b41` (Phases 2-8), `eba0133` (Phase 9 + full admin hierarchy + audit trail). Everything in this update (payments, per-listing timings, attendance, HoS Facilities/Reports/Attendance pages, the Golf Chief fix) is **uncommitted** as of this note — check `git status` before assuming otherwise.
+Four commits on `master`, working tree clean: `1ae3fa5` (Phase 1 scaffold), `1a15b41` (Phases 2-8), `eba0133` (Phase 9 + full admin hierarchy + audit trail), `50cc661` (this update — payments, per-listing timings, attendance, HoS Facilities/Reports/Attendance pages, the Golf Chief fix).
 
 ## Recommended plan for the redesign day (not started yet)
 1. Load a design-taste skill (`hallmark`, `design-taste-frontend`, or `high-end-visual-design`) before starting.
