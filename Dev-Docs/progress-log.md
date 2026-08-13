@@ -1,12 +1,32 @@
 # Progress Log — Resume-Here Doc
 
-Last updated: 2026-08-13 (post "complete all phases" push). Read this first in any new session before touching code.
+Last updated: 2026-08-13 (post naval rebrand — full code + routes/controllers/files renamed). Read this first in any new session before touching code.
 
 ## What this is
 Sports Facilities Management & Booking Platform. Full spec in `Dev-Docs/` (56-section markdown, PlantUML diagrams, architecture-checkpoint.md with the 16-phase plan). Stack: ASP.NET Core MVC (.NET 10) + Bootstrap 5 (npm/Sass/esbuild pipeline) + PostgreSQL (native install, EF Core). Project lives at `src/SportsFacilities.Web`.
 
-## Status: functionally complete for all 16 phases (payment gateway/email deliberately simulated), ~15-20% visually designed
-Every phase in the original plan now has a real, live-verified implementation, **except** two pieces the user explicitly asked to fake rather than build for real this round (see "Deliberately simulated" below). Visual design is still stock Bootstrap — the user wants a full redesign done separately, not folded into this push. All work below was **verified live in-browser**, not just code-reviewed — see "Verification pass" for the full sweep, including exercising every new write path (not just viewing existing data).
+## Status: functionally complete for all 16 phases (payment gateway/email deliberately simulated); landing page + shared chrome now designed, rest of the app still stock Bootstrap
+Every phase in the original plan has a real, live-verified implementation, **except** two pieces the user explicitly asked to fake rather than build for real (see "Deliberately simulated" below). On top of that, this system now uses **naval terminology system-wide** (see "Naval terminology rebrand") and the **landing page + navbar/footer have a real designed look** ported from a reference project (see "Landing page + design system port") — but every *inner* page (dashboards, booking flow, admin consoles) is still stock Bootstrap; the full-app visual sweep is still a separate future pass. All work below was **verified live in-browser**, not just code-reviewed.
+
+## Naval terminology rebrand (system-wide, display text AND code identifiers)
+Every customer/admin category shown to users uses naval terms instead of the original student/outsider language, applied everywhere in the app — and as of this update, the underlying **C# identifiers themselves are renamed too**, not just a display layer on top of the old names:
+- `CustomerCategory.BachelorStudent` → **`CpoSailor`** (displays "CPO / Sailor"), `MasterStudent` → **`Officer`**, `Outsider` → **`Civilian`**. `AdminRole.HeadOfSports` → **`SoSports`** (displays "S/O Sports"). Chief and Staff unchanged.
+- `CustomerCategoryExtensions.DisplayName()`/`AdminRoleExtensions.DisplayName()` (`Constants/`) still exist and are still needed — "CPO / Sailor" and "S/O Sports" contain `/` and spaces, not valid in a C# identifier — but the gap between the code name and the display name is now much smaller (`Officer`/`Civilian` need no reformatting at all).
+- Cascaded to everything directly named after the old terms: `EditListingViewModel`'s `BachelorPrice`/`MasterPrice`/`OutsiderPrice` → `CpoSailorPrice`/`OfficerPrice`/`CivilianPrice` (and the matching Razor form field names in `Views/Chief/EditListing.cshtml`), `AuthPolicies.HeadOfSports` → `AuthPolicies.SoSports` (policy string `"HeadOfSportsOnly"` → `"SoSportsOnly"`), `DbSeeder.SeedDefaultHeadOfSports` → `SeedDefaultSoSports`, the seeded default admin's `FullName` ("Default Head of Sports" → "Default S/O Sports").
+- **Routes, controllers, and files renamed too** (user explicitly asked for this after an initial "keep architecture stable" judgment call was flagged and overridden): `Controllers/HeadOfSportsController.cs` → `Controllers/SoSportsController.cs` (class `HeadOfSportsController` → `SoSportsController`, route `/HeadOfSports/*` → `/SoSports/*` by ASP.NET Core MVC's default convention), `Views/HeadOfSports/` → `Views/SoSports/` (all 12 view files moved, had to match the renamed controller for view resolution), `Models/Admin/HeadOfSportsDashboardViewModel.cs` → `SoSportsDashboardViewModel.cs`. `AccountController.RegisterOutsider` (GET+POST) → `RegisterCivilian`, route `/Account/RegisterOutsider` → `/Account/RegisterCivilian`, `Views/Account/RegisterOutsider.cshtml` → `RegisterCivilian.cshtml`, `Models/Account/RegisterOutsiderViewModel.cs` → `RegisterCivilianViewModel.cs`. Every `asp-action`/`@Url.Action`/hardcoded controller-name string referencing these was updated across the app (`_Navbar.cshtml`, `_AdminSidebar.cshtml`, `Home/Index.cshtml`, `Account/Register.cshtml`). `RegisterStudent` (serves both CPO/Sailor and Officer via a `category` parameter) was left as-is — it was never named after a single old category term to begin with.
+- **Data safety**: both enums are stored as plain `int` in Postgres (confirmed no `HasConversion<string>()` anywhere) and ordinal order was preserved exactly (`CpoSailor`=0, `Officer`=1, `Civilian`=2; `SoSports`=0, `Chief`=1, `Staff`=2) — so this needed **no EF Core migration and no data backfill**. Verified by logging into the pre-existing `head@example.com` account (created before this rename) and confirming it still resolves to the `SoSports` role correctly.
+- **Historical `AuditLog` rows are untouched on purpose** — they're append-only by design (§43/§44) and still show old actor-role text like "Default Head of Sports (HeadOfSports)" verbatim from when they were written. This is correct, not a bug: editing history would violate the audit trail's own immutability invariant.
+- **Two real display bugs found and fixed** during the deep audit that yesterday's display-only pass had missed: `EditListingViewModel`'s `[Required]` validation messages still said "Bachelor Student price is required." etc. (now "CPO / Sailor price is required." etc.), and the S/O Sports dashboard's page title + `<h1>` still hardcoded "Head of Sports Dashboard" (now derived from `AdminRole.SoSports.DisplayName()`).
+- Any browser session that logged in **before** this rename has a stale `"HeadOfSports"` role claim baked into its cookie and will fail authorization checks until logging in again — expected for a rename like this, not a bug to fix.
+- Verified via `dotnet build` (0 errors — but note Razor `.cshtml` files are **not** compile-checked by `dotnet build` in this project, only `.cs` files are, so the view-layer half of this rename was verified by an exhaustive repo-wide grep for every old identifier plus a full live-in-browser pass: S/O Sports login + dashboard at the new `/SoSports` route (Chiefs/Facilities/Members sub-pages too), Chief login + a real EditListing price-save round-trip, a full CPO/Sailor registration → login → dashboard flow using the new query-string enum value, a full Civilian registration through the renamed `/Account/RegisterCivilian` route, and the Audit Logs page.
+
+## Landing page + design system port
+Ported the landing page and visual design language from a separate reference project the user built for the same real context (`C:\Users\hassa\nrc`, a Next.js "PN Sports" prototype) — design only, this project's Bootstrap/Razor architecture is unchanged.
+- **Tokens** (`ClientApp/styles/site.scss`, previously untouched stock Bootstrap): navy/gold palette as SCSS variables + Bootstrap variable overrides (`$primary` = navy-deep), Inter (body) + Cormorant Garamond (headings) via a new `Views/Shared/_Fonts.cshtml` partial (Google Fonts, included in all three layouts), a `.btn-gold` variant for gold CTAs since Bootstrap's single `$primary` doesn't cover the reference's navy/gold CTA duality.
+- **Landing page** (`Views/Home/Index.cshtml` + `Controllers/HomeController.cs`): hero (dark, crest, Arabic motto, tagline), a stats strip with a count-up animation showing **real DB counts** (active Facilities, Listings, Membership Plans, Confirmed Bookings — no fabricated numbers), a registration section (4 role cards using the real routes + new terminology), an About/leadership section reused verbatim from the reference per the user's explicit decision (same real person/quote/photo — `wwwroot/images/officer-photo.jpg`), and a Helpline section kept per the user's request with placeholder contact numbers explicitly commented as placeholders (same convention as the existing PKR pricing placeholders in `Data/DbSeeder.cs`).
+- **Shared chrome**: `_Navbar.cshtml` and `_Footer.cshtml` reskinned in place (dark navy, crest, gold accents) since they render on every page, not forked into landing/app variants.
+- **Assets**: `logo-white.png`, `logo-navy.png`, `officer-photo.jpg` copied from the reference project into `wwwroot/images/`.
+- **Not done in this pass**: every inner dashboard/admin/booking page still renders with stock Bootstrap defaults — full-app visual sweep is unchanged from the pre-existing "Recommended plan for the redesign day" below.
 
 ## Deliberately simulated, not real (explicit user decision, not a gap)
 - **Online payment gateway** (Phases 10/15): fully functional Pending → Completed/Failed state machine with real `Payment` rows — but the "gateway" is `Services/PaymentGatewayService.cs`, a same-process simulator, not a real provider. Every method is commented `// SIMULATED GATEWAY` with a `v2/MVP TODO` marking exactly what a real integration (e.g. Stripe) would replace. User's words: "make it functional without api approval for now... when we make mvp we put api connection over there."
@@ -38,21 +58,22 @@ Found during the prior session's live verification: a Golf Membership applicatio
 ## Known placeholders (flagged intentionally, not bugs)
 - Booking/membership pricing are fabricated round numbers (PKR 500 / 5000 / 8000) — no real prices exist anywhere in the source docs.
 - Online payment gateway and real email are simulated, not real — see "Deliberately simulated" above, this is an explicit user decision for this round, not a gap.
-- Golf Membership restricted to Master Student; Golf has no booking at all — both per spec.
+- Golf Membership restricted to Officer (`CustomerCategory.MasterStudent`); Golf has no booking at all — both per spec.
 - `/StyleGuide` route is a dev component reference page, not a real feature.
 - Chief-facility-to-membership-type mapping is a [REC] interpretation (see `ChiefController` comments) — Gymnasium Membership spans 2 facilities, spec doesn't name a single reviewing Chief if they have different people assigned.
 - Records created before the Online-payment path existed (or before `Payment` existed at all) have no Payment row and were never backfilled.
 
 ## Test accounts (local dev DB)
 All passwords below are **`Test1234!`**.
-- Head of Sports: `head@example.com`
+- S/O Sports (`AdminRole.SoSports`): `head@example.com`
 - Chief (Gymnasium facility): `bilal.ahmed@example.com`
 - Chief (Squash & Outdoor Sports facility): `hina.rana@example.com`
-- Chief (Golf facility): `usman.tariq@example.com` — created this session to close the Golf-reviewer gap above.
+- Chief (Golf facility): `usman.tariq@example.com`
 - Staff (assigned to Badminton + Gym only): `sara.malik@example.com`
-- Bachelor Student: `ayesha.khan@example.com` — Active Gymnasium membership (`MEM-000001`) with one family member; multiple bookings across Confirmed/Cancelled, one with a Failed→retried→Completed Online payment (Gym, exercises the full payment state machine).
-- Outsider: `test.outsider@example.com` — Active Gymnasium membership (`MEM-000002`).
-- Master Student: `fatima.sheikh@example.com` — Active Golf Membership (`MEM-000003`), approved and paid this session; also has a Basketball booking paid Online.
+- CPO / Sailor (`CustomerCategory.CpoSailor`): `ayesha.khan@example.com` — Active Gymnasium membership (`MEM-000001`) with one family member; multiple bookings across Confirmed/Cancelled, one with a Failed→retried→Completed Online payment (Gym, exercises the full payment state machine).
+- Civilian (`CustomerCategory.Civilian`): `test.outsider@example.com` — Active Gymnasium membership (`MEM-000002`).
+- Officer (`CustomerCategory.Officer`): `fatima.sheikh@example.com` — Active Golf Membership (`MEM-000003`), approved and paid this session; also has a Basketball booking paid Online.
+- CPO / Sailor: `naval.test.sailor@example.com`, `rename.test.sailor@example.com` — both registered purely to verify the terminology rebrand end-to-end at different points (display-only pass, then the code-identifier rename); no membership/bookings on either.
 
 If passwords are lost again: generate a `Microsoft.AspNetCore.Identity.PasswordHasher<T>` hash for a known password (throwaway console app referencing `Microsoft.AspNetCore.App`, no NuGet package needed — the hash format doesn't depend on `T`), then `UPDATE "AdminAccounts"/"Users" SET "PasswordHash" = ...` via psql. Non-destructive, far cheaper than resetting the DB. Local Postgres connection string lives in `dotnet user-secrets` (`ConnectionStrings:DefaultConnection`); `psql.exe` is at `C:\Program Files\PostgreSQL\18\bin\psql.exe` (not on PATH).
 
@@ -65,13 +86,13 @@ dotnet watch run        # hot-reloads Razor/CSS — use this over `dotnet run` f
 PostgreSQL must be running locally; connection string lives in `dotnet user-secrets`, not in any tracked file. EF Core migrations are **not** auto-applied on startup — after pulling schema changes, run `dotnet ef database update` (if `dotnet ef` isn't on PATH, it's installed at `%USERPROFILE%\.dotnet\tools\dotnet-ef.exe`).
 
 ## Git state
-Four commits on `master`, working tree clean: `1ae3fa5` (Phase 1 scaffold), `1a15b41` (Phases 2-8), `eba0133` (Phase 9 + full admin hierarchy + audit trail), `50cc661` (this update — payments, per-listing timings, attendance, HoS Facilities/Reports/Attendance pages, the Golf Chief fix).
+`1ae3fa5` (Phase 1 scaffold), `1a15b41` (Phases 2-8), `eba0133` (Phase 9 + full admin hierarchy + audit trail), `50cc661` (payments, per-listing timings, attendance, HoS Facilities/Reports/Attendance pages, the Golf Chief fix) are committed on `master`. Everything else — the naval rebrand (display pass + code-identifier rename) and the landing page design port — is **uncommitted** as of this note; the user explicitly wants to test it manually before committing. Check `git status` before assuming otherwise.
 
-## Recommended plan for the redesign day (not started yet)
-1. Load a design-taste skill (`hallmark`, `design-taste-frontend`, or `high-end-visual-design`) before starting.
-2. Redesign the ~10 shared component/layout files first (design tokens in `site.scss`, then the Tag Helpers) — this propagates everywhere at once. Worth using a stronger model (Opus) for this specific step since it's the highest-judgment, highest-leverage hour of the work.
-3. Sweep individual pages for layout/copy fixes that don't fit the new system — mechanical application, fine for the default model.
-4. Verify with one long-running `dotnet watch` session, checking multiple pages per pass rather than restarting per change.
+## Recommended plan for the redesign day (landing page + shared chrome now done, rest still pending)
+Design tokens (`site.scss`) and the highest-traffic shared chrome (`_Navbar`, `_Footer`, the landing page) are now done — see "Landing page + design system port" above. What's left:
+1. Extend the same navy/gold/Cormorant system to the Tag Helpers (`sf-card`, `sf-input`, `sf-select`, `sf-modal`, `sf-status-badge` — only `sf-button` got a `.btn-gold` variant so far) and to `_CustomerSidebar`/`_AdminSidebar`/`_CustomerLayout`/`_AdminLayout`, which still render with stock Bootstrap chrome around them.
+2. Sweep individual pages (dashboards, booking flow, membership/family pages, all three admin consoles) for layout/copy fixes that don't fit the new system — mechanical application once the shared components carry the new look.
+3. Verify with one long-running `dotnet watch` session, checking multiple pages per pass rather than restarting per change.
 
 ## A gotcha worth knowing if you add new date-based queries
 Comparing a `DateOnly.ToDateTime()`-derived value against a `timestamptz` column (e.g. `Membership.CreatedAt`) throws a Postgres `DateTimeKind` error — Npgsql requires `Kind=Utc` for `timestamp with time zone` columns, but `DateOnly.ToDateTime()` produces `Kind=Unspecified`. Fix: wrap with `DateTime.SpecifyKind(..., DateTimeKind.Utc)`. Only affects `DateTime`-typed timestamptz columns (`CreatedAt`, `SubmittedAt`, `Timestamp`, etc.) — comparisons against `DateOnly`-typed columns like `Booking.Date` are unaffected. Used again this session in `HeadOfSportsController.Reports()`'s month-grouping query.

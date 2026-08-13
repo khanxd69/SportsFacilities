@@ -10,8 +10,8 @@ using SportsFacilities.Web.Services;
 
 namespace SportsFacilities.Web.Controllers;
 
-// Phase 9 (Dev-Docs architecture-checkpoint.md §1): add/view family members. Bachelor/Master
-// Students only (§6A.5 — Outsiders never get this), and only once they have an active,
+// Phase 9 (Dev-Docs architecture-checkpoint.md §1): add/view family members. CPO/Sailor and
+// Officer only (§6A.5 — Civilians never get this), and only once they have an active,
 // family-enabled membership (§6A.3) — nothing can reach Active status until Phase 12 builds
 // real approval, so this stays a genuinely blocked empty state for most users; DevToolsController
 // exists purely to exercise this page during development.
@@ -23,7 +23,7 @@ public class FamilyMembersController(ApplicationDbContext db) : Controller
     public async Task<IActionResult> Index()
     {
         var user = await db.Users.FindAsync(CurrentUserId);
-        var isCategoryEligible = user!.Category is CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent;
+        var isCategoryEligible = user!.Category is CustomerCategory.CpoSailor or CustomerCategory.Officer;
 
         Membership? membership = null;
         List<FamilyMember> familyMembers = [];
@@ -94,7 +94,7 @@ public class FamilyMembersController(ApplicationDbContext db) : Controller
     private async Task<Membership?> GetEligibleMembershipAsync()
     {
         var user = await db.Users.FindAsync(CurrentUserId);
-        if (user!.Category is not (CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent))
+        if (user!.Category is not (CustomerCategory.CpoSailor or CustomerCategory.Officer))
         {
             return null;
         }

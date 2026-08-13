@@ -1,12 +1,12 @@
-@model SportsFacilities.Web.Models.Account.RegisterOutsiderViewModel
+@model SportsFacilities.Web.Models.Account.RegisterCivilianViewModel
 @{
-    ViewData["Title"] = "Sign Up — Outsider";
+    ViewData["Title"] = $"Sign Up — {CustomerCategory.Civilian.DisplayName()}";
 }
 
 <div class="col-lg-6 mx-auto">
-    <h1 class="text-center mb-4">Sign Up — Outsider</h1>
+    <h1 class="text-center mb-4">Sign Up — @CustomerCategory.Civilian.DisplayName()</h1>
 
-    <form asp-action="RegisterOutsider" method="post">
+    <form asp-action="RegisterCivilian" method="post">
         <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
                   error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
 

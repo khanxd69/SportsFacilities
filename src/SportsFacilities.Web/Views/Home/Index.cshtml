@@ -1,87 +1,123 @@
-@model IReadOnlyList<SportsFacilities.Web.Data.Entities.Facility>
+@model SportsFacilities.Web.Models.Home.HomeIndexViewModel
 @{
     ViewData["Title"] = "Home";
 }
 
-<section class="text-center py-5 mb-5 bg-light rounded-3">
-    <h1 class="display-4 fw-bold">Sports Facilities Management &amp; Booking Platform</h1>
-    <p class="lead col-lg-8 mx-auto">
-        Discover facilities, apply for membership, and book your slot — all in one place.
-    </p>
-    <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
-        <sf-button variant="primary" size="lg" href="#facilities">Browse Facilities</sf-button>
-        <sf-button variant="outline-primary" size="lg" href="#memberships">Explore Memberships</sf-button>
+<div class="hero-recruit">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <div class="hero-crest">
+            <img src="~/images/logo-white.png" alt="" />
+        </div>
+        <div class="hero-ar arabic">حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ</div>
+        <div class="hero-ar-en">&quot;Allah is sufficient for us, and He is the best disposer of affairs.&quot; — Motto of the Pakistan Navy</div>
+        <div class="eyebrow hero-eyebrow">Pakistan Navy Sports &amp; Welfare Directorate</div>
+        <h1>Serve. Play. Belong.</h1>
+        <p class="hero-lead">
+            The official booking network for Sports Facilities Management &amp; Booking Platform —
+            for Officers, CPO/Sailors, and registered Civilians alike.
+        </p>
+        <div class="hero-ctas">
+            <sf-button variant="gold" size="lg" href="#apply-section">Register Now</sf-button>
+            <sf-button variant="outline-light" size="lg" href="@Url.Action("Login", "Account")">Sign In</sf-button>
+        </div>
+    </div>
+</div>
+
+<div class="stats-strip" id="stats-strip"
+     data-stat-facilities="@Model.FacilityCount"
+     data-stat-listings="@Model.ListingCount"
+     data-stat-plans="@Model.MembershipPlanCount"
+     data-stat-bookings="@Model.ConfirmedBookingCount">
+    <div class="stat"><div class="n" data-count="@Model.FacilityCount">0</div><div class="l">Active Facilities</div></div>
+    <div class="stat"><div class="n" data-count="@Model.ListingCount">0</div><div class="l">Bookable Listings</div></div>
+    <div class="stat"><div class="n" data-count="@Model.MembershipPlanCount">0</div><div class="l">Membership Plans</div></div>
+    <div class="stat"><div class="n" data-count="@Model.ConfirmedBookingCount">0</div><div class="l">Confirmed Bookings</div></div>
+</div>
+
+<section class="apply-section" id="apply-section">
+    <div class="section-head">
+        <div class="eyebrow">Step 1 of 2</div>
+        <h2>Start your registration</h2>
+        <p>Choose the option that matches your status. Facility chiefs and staff sign in under one door.</p>
+    </div>
+    <div class="role-grid">
+        <a class="role-card" href="@Url.Action("RegisterStudent", "Account", new { category = CustomerCategory.Officer })">
+            <div class="ic">⚓</div>
+            <h3>@CustomerCategory.Officer.DisplayName()</h3>
+            <p>Serving and retired officers. Register with your P Number.</p>
+        </a>
+        <a class="role-card" href="@Url.Action("RegisterCivilian", "Account")">
+            <div class="ic">🪪</div>
+            <h3>@CustomerCategory.Civilian.DisplayName()</h3>
+            <p>Register as a civilian member. Booking &amp; membership only, no P Number needed.</p>
+        </a>
+        <a class="role-card" href="@Url.Action("RegisterStudent", "Account", new { category = CustomerCategory.CpoSailor })">
+            <div class="ic">🚢</div>
+            <h3>@CustomerCategory.CpoSailor.DisplayName()</h3>
+            <p>Serving CPOs and Sailors. Register with your P Number.</p>
+        </a>
+        <a class="role-card" href="@Url.Action("AdminLogin", "Account")">
+            <div class="ic">🏟</div>
+            <h3>Facility Login</h3>
+            <p>Chief of facility or operations staff — bookings, walk-ins, facilities, memberships.</p>
+        </a>
+    </div>
+    <div class="link-row text-center mt-3">
+        Already registered? <a asp-controller="Account" asp-action="Login"><b>Log in</b></a>
+    </div>
+    <div class="text-center mt-3">
+        <a asp-controller="Account" asp-action="AdminLogin" class="text-muted small fw-semibold">
+            Directorate staff — @AdminRole.SoSports.DisplayName() Admin Console
+        </a>
     </div>
 </section>
 
-<section class="text-center mb-5">
-    @foreach (var facility in Model)
-    {
-        <a href="#facility-@facility.Id" class="badge rounded-pill text-bg-secondary text-decoration-none p-2 px-3 mx-1 fs-6">@facility.Name</a>
-    }
-</section>
-
-<section id="facilities" class="mb-5">
-    <h2 class="text-center mb-4">Featured Facilities</h2>
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-        @foreach (var facility in Model)
-        {
-            <div class="col" id="facility-@facility.Id">
-                <sf-card title="@facility.Name" subtitle="@facility.Listings.Count listings">
-                    <p>@facility.Description</p>
-                    <p class="text-body-secondary small mb-3">@string.Join(", ", facility.Listings.Select(l => l.Name))</p>
-                    <sf-button variant="outline-primary" size="sm" href="@Url.Action("Details", "Facilities", new { id = facility.Id })">
-                        View Listings
-                    </sf-button>
-                </sf-card>
-            </div>
-        }
-    </div>
-</section>
-
-<section id="how-it-works" class="mb-5">
-    <h2 class="text-center mb-4">How It Works</h2>
-    <div class="row row-cols-1 row-cols-md-4 g-4 text-center">
-        <div class="col">
-            <div class="fs-1 fw-bold text-primary">1</div>
-            <h5>Sign Up</h5>
-            <p class="text-body-secondary">Register as a Bachelor Student, Master Student, or Outsider.</p>
-        </div>
-        <div class="col">
-            <div class="fs-1 fw-bold text-primary">2</div>
-            <h5>Browse</h5>
-            <p class="text-body-secondary">Explore facilities, listings, and membership options.</p>
-        </div>
-        <div class="col">
-            <div class="fs-1 fw-bold text-primary">3</div>
-            <h5>Apply or Book</h5>
-            <p class="text-body-secondary">Apply for membership, or book a paid slot directly.</p>
-        </div>
-        <div class="col">
-            <div class="fs-1 fw-bold text-primary">4</div>
-            <h5>Play</h5>
-            <p class="text-body-secondary">Show up and enjoy your slot or membership access.</p>
+<section class="pub-section alt" id="pub-about">
+    <div class="about-wrap">
+        <img src="~/images/officer-photo.jpg" alt="Rear Admiral Saqib Ilyas SI(M)" />
+        <div>
+            <div class="eyebrow">Inaugurated by Rear Admiral Saqib Ilyas, SI(M)</div>
+            <h2>A vision for welfare through sport, across the Fleet.</h2>
+            <p>
+                Sports Facilities Management &amp; Booking Platform was inaugurated under the leadership of Rear
+                Admiral Saqib Ilyas, SI(M), whose vision was to bring every sporting and recreational facility onto
+                a single, transparent digital platform — accessible to serving officers, CPO/sailors, retired
+                personnel and their families, alongside registered civilian members.
+            </p>
+            <p>
+                Under his guidance, the Sports &amp; Welfare Directorate modernised facility booking,
+                credential verification and membership operations, ensuring that welfare through sport reaches
+                every rank, at every base.
+            </p>
         </div>
     </div>
 </section>
 
-<section id="memberships" class="mb-5">
-    <h2 class="text-center mb-4">Memberships</h2>
-    <div class="row row-cols-1 row-cols-md-2 g-4">
-        <div class="col">
-            <sf-card title="Gymnasium Membership">
-                <p>Covers the Gymnasium and Squash &amp; Outdoor Sports facilities — badminton, basketball, table tennis, gym, swimming, volleyball, padel, tennis, squash, football, cricket, and more.</p>
-                <sf-status-badge status="Available" />
-            </sf-card>
-        </div>
-        <div class="col">
-            <sf-card title="Golf Membership">
-                <p>Covers the 18-Hole Golf Course and Golf Range. Eligibility rules are defined by the organization.</p>
-                <sf-status-badge status="Available" />
-            </sf-card>
-        </div>
+<section class="pub-section" id="pub-helpline">
+    <div class="section-head">
+        <div class="eyebrow">Need assistance?</div>
+        <h2>Helpline &amp; Support</h2>
+        <p>Reach out for booking issues, verification queries or facility feedback.</p>
     </div>
-    <div class="text-center mt-4">
-        <sf-button variant="primary" href="@Url.Action("Index", "Memberships")">Apply for Membership</sf-button>
+    @* PLACEHOLDER contact numbers — no real helpline exists for this system yet, same
+       convention as the fabricated PKR pricing in Data/DbSeeder.cs. Update once a real
+       support line is established. *@
+    <div class="help-grid">
+        <div class="help-card">
+            <h4>General Helpline</h4>
+            <p>Booking, membership and account queries.</p>
+            <div class="num">021-111-SPORTS</div>
+        </div>
+        <div class="help-card">
+            <h4>Verification Desk</h4>
+            <p>P Number and document verification support.</p>
+            <div class="num">021-111-767-822</div>
+        </div>
+        <div class="help-card">
+            <h4>Membership Desk</h4>
+            <p>Membership applications and family member queries.</p>
+            <div class="num">021-111-869-687</div>
+        </div>
     </div>
 </section>

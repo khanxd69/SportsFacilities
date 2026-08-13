@@ -11,6 +11,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SportsFacilities.Web Admin</title>
+    <partial name="_Fonts" />
     <link rel="stylesheet" href="~/dist/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SportsFacilities.Web.styles.css" asp-append-version="true" />
 </head>
@@ -18,7 +19,7 @@
     <header>
         <nav class="navbar navbar-dark bg-dark box-shadow mb-3">
             <div class="container-fluid justify-content-between">
-                <span class="navbar-brand">Sports Facilities Admin — @role</span>
+                <span class="navbar-brand">Sports Facilities Admin — @role.DisplayName()</span>
                 <div class="d-flex align-items-center gap-3">
                     <span class="text-white-50">@User.Identity?.Name</span>
                     <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">

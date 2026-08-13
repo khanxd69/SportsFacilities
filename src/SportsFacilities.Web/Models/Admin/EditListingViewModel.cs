@@ -16,15 +16,15 @@ public class EditListingViewModel
 
     public bool IsActive { get; set; } = true;
 
-    [Required(ErrorMessage = "Bachelor Student price is required.")]
+    [Required(ErrorMessage = "CPO / Sailor price is required.")]
     [Range(0, 1000000, ErrorMessage = "Enter a valid price.")]
-    public decimal BachelorPrice { get; set; }
+    public decimal CpoSailorPrice { get; set; }
 
-    [Required(ErrorMessage = "Master Student price is required.")]
+    [Required(ErrorMessage = "Officer price is required.")]
     [Range(0, 1000000, ErrorMessage = "Enter a valid price.")]
-    public decimal MasterPrice { get; set; }
+    public decimal OfficerPrice { get; set; }
 
-    [Required(ErrorMessage = "Outsider price is required.")]
+    [Required(ErrorMessage = "Civilian price is required.")]
     [Range(0, 1000000, ErrorMessage = "Enter a valid price.")]
-    public decimal OutsiderPrice { get; set; }
+    public decimal CivilianPrice { get; set; }
 }

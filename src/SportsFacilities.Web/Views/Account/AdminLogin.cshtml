@@ -11,16 +11,16 @@
 
     <ul class="nav nav-pills justify-content-center mb-4">
         <li class="nav-item">
-            <a class="nav-link @(Model.SelectedTab == AdminRole.HeadOfSports ? "active" : "")"
-               href="@Url.Action("AdminLogin", new { selectedTab = AdminRole.HeadOfSports })">Head of Sports</a>
+            <a class="nav-link @(Model.SelectedTab == AdminRole.SoSports ? "active" : "")"
+               href="@Url.Action("AdminLogin", new { selectedTab = AdminRole.SoSports })">@AdminRole.SoSports.DisplayName()</a>
         </li>
         <li class="nav-item">
             <a class="nav-link @(Model.SelectedTab == AdminRole.Chief ? "active" : "")"
-               href="@Url.Action("AdminLogin", new { selectedTab = AdminRole.Chief })">Chief</a>
+               href="@Url.Action("AdminLogin", new { selectedTab = AdminRole.Chief })">@AdminRole.Chief.DisplayName()</a>
         </li>
         <li class="nav-item">
             <a class="nav-link @(Model.SelectedTab == AdminRole.Staff ? "active" : "")"
-               href="@Url.Action("AdminLogin", new { selectedTab = AdminRole.Staff })">Staff</a>
+               href="@Url.Action("AdminLogin", new { selectedTab = AdminRole.Staff })">@AdminRole.Staff.DisplayName()</a>
         </li>
     </ul>
 

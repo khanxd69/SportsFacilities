@@ -41,7 +41,7 @@
                         <tr>
                             <td>@user.FullName</td>
                             <td>@user.Email</td>
-                            <td>@user.Category</td>
+                            <td>@user.Category.DisplayName()</td>
                             <td>
                                 <sf-button variant="outline-primary" size="sm" href="@Url.Action("CreateOfflineBooking", new { userId = user.Id })">
                                     Book For This Member

@@ -5,13 +5,13 @@ using SportsFacilities.Web.Services;
 
 namespace SportsFacilities.Web.Data;
 
-// Dev-only bootstrap: Head of Sports accounts are never created through public signup
+// Dev-only bootstrap: S/O Sports accounts are never created through public signup
 // (§6D, §32), so without this there would be no way to log in as one locally. Logs the
 // generated password to the console the same way MockEmailSender does — there is no admin
-// UI to create the first Head of Sports account yet (Chief/Staff creation is Phase 12-13).
+// UI to create the first S/O Sports account yet (Chief/Staff creation is Phase 12-13).
 public static class DbSeeder
 {
-    public static void SeedDefaultHeadOfSports(ApplicationDbContext db, ILogger logger)
+    public static void SeedDefaultSoSports(ApplicationDbContext db, ILogger logger)
     {
         if (db.AdminAccounts.Any())
         {
@@ -23,9 +23,9 @@ public static class DbSeeder
 
         var head = new AdminAccount
         {
-            FullName = "Default Head of Sports",
+            FullName = "Default S/O Sports",
             Email = "head@example.com",
-            Role = AdminRole.HeadOfSports,
+            Role = AdminRole.SoSports,
             PasswordHash = string.Empty,
             MustChangePassword = true
         };
@@ -35,7 +35,7 @@ public static class DbSeeder
         db.SaveChanges();
 
         logger.LogWarning(
-            "[DEV SEED] Created default Head of Sports account — Email: {Email} | Password: {Password}",
+            "[DEV SEED] Created default S/O Sports account — Email: {Email} | Password: {Password}",
             head.Email, password);
     }
 
@@ -128,7 +128,7 @@ public static class DbSeeder
     // PLACEHOLDER pricing — no price figures exist anywhere in Dev-Docs (§46's "Rs. 500" is
     // an illustrative example about historical price-locking, not a real listing price).
     // A flat PKR 500 per category is seeded purely so the booking flow is testable end-to-end;
-    // real prices need to come from the organization once Chief/Head of Sports pricing
+    // real prices need to come from the organization once Chief/S/O Sports pricing
     // management exists (Phase 12-13). Golf is excluded — the prototype does not implement
     // Golf booking (§40/§41), so Golf listings are never priced or bookable.
     public static void SeedPlaceholderPricing(ApplicationDbContext db)
@@ -143,7 +143,7 @@ public static class DbSeeder
             .Select(l => l.Id)
             .ToList();
 
-        var categories = new[] { CustomerCategory.BachelorStudent, CustomerCategory.MasterStudent, CustomerCategory.Outsider };
+        var categories = new[] { CustomerCategory.CpoSailor, CustomerCategory.Officer, CustomerCategory.Civilian };
 
         var pricings = bookableListingIds
             .SelectMany(listingId => categories.Select(category => new Pricing
@@ -160,10 +160,10 @@ public static class DbSeeder
     }
 
     // PLACEHOLDER pricing again — same gap as booking pricing, no membership fee figures
-    // exist anywhere in Dev-Docs. Golf eligibility restricted to Master Student is the [REC]
-    // interpretation of the open item in checkpoint §10.1 (only hint given: §8 "Master
-    // students being the current intended eligible category"). Gymnasium is open to all
-    // three categories — nothing in the spec restricts who may buy it.
+    // exist anywhere in Dev-Docs. Golf eligibility restricted to Officer (CustomerCategory,
+    // was "Master Student") is the [REC] interpretation of the open item in checkpoint §10.1
+    // (only hint given: §8 "Master students being the current intended eligible category").
+    // Gymnasium is open to all three categories — nothing in the spec restricts who may buy it.
     public static void SeedMembershipPlans(ApplicationDbContext db)
     {
         if (db.MembershipPlans.Any())
@@ -188,7 +188,7 @@ public static class DbSeeder
                 Description = "Covers the 18-Hole Golf Course and Golf Range.",
                 DurationMonths = 12,
                 BasePrice = 8000.00m,
-                RestrictedToCategory = CustomerCategory.MasterStudent
+                RestrictedToCategory = CustomerCategory.Officer
             });
 
         db.SaveChanges();

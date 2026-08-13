@@ -8,25 +8,25 @@
 
     <div class="row row-cols-1 row-cols-md-3 g-3">
         <div class="col">
-            <sf-card title="Bachelor Student" subtitle="P Number required">
-                <p>For currently enrolled Bachelor students. Eligible for family membership.</p>
-                <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.BachelorStudent })">
+            <sf-card title="@CustomerCategory.CpoSailor.DisplayName()" subtitle="P Number required">
+                <p>For serving CPOs and Sailors. Eligible for family membership.</p>
+                <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.CpoSailor })">
                     Continue
                 </sf-button>
             </sf-card>
         </div>
         <div class="col">
-            <sf-card title="Master Student" subtitle="P Number required">
-                <p>For currently enrolled Master students. Eligible for family membership.</p>
-                <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.MasterStudent })">
+            <sf-card title="@CustomerCategory.Officer.DisplayName()" subtitle="P Number required">
+                <p>For serving and retired Officers. Eligible for family membership.</p>
+                <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.Officer })">
                     Continue
                 </sf-button>
             </sf-card>
         </div>
         <div class="col">
-            <sf-card title="Outsider" subtitle="No P Number needed">
+            <sf-card title="@CustomerCategory.Civilian.DisplayName()" subtitle="No P Number needed">
                 <p>For everyone outside the organization. No family membership; can book with or without membership.</p>
-                <sf-button variant="primary" href="@Url.Action("RegisterOutsider")">Continue</sf-button>
+                <sf-button variant="primary" href="@Url.Action("RegisterCivilian")">Continue</sf-button>
             </sf-card>
         </div>
     </div>

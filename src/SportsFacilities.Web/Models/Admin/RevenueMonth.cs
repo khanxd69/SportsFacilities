@@ -1,6 +1,6 @@
 namespace SportsFacilities.Web.Models.Admin;
 
-// One row of HeadOfSportsController.Reports()'s revenue trend table.
+// One row of SoSportsController.Reports()'s revenue trend table.
 public class RevenueMonth
 {
     public required DateOnly Month { get; init; }

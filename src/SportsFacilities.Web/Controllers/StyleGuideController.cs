@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Models.Components;
 
 namespace SportsFacilities.Web.Controllers;
@@ -12,9 +13,9 @@ public class StyleGuideController : Controller
     {
         ViewBag.CategoryOptions = new List<SelectListItem>
         {
-            new("Bachelor Student", "bachelor"),
-            new("Master Student", "master"),
-            new("Outsider", "outsider")
+            new(CustomerCategory.CpoSailor.DisplayName(), "bachelor"),
+            new(CustomerCategory.Officer.DisplayName(), "master"),
+            new(CustomerCategory.Civilian.DisplayName(), "outsider")
         };
 
         ViewBag.SampleTable = new TableViewModel

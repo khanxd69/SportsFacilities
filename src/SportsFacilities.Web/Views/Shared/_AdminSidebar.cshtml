@@ -5,19 +5,19 @@
     // their own phase (Facility/listing management, Staff module, reporting, audit, etc).
     List<(string Label, string? Controller, string? Action)> items = Model switch
     {
-        AdminRole.HeadOfSports =>
+        AdminRole.SoSports =>
         [
-            ("Dashboard", "HeadOfSports", "Index"),
-            ("Facilities / Listings", "HeadOfSports", "Facilities"),
-            ("Members", "HeadOfSports", "Members"),
-            ("Membership Applications", "HeadOfSports", "Applications"),
-            ("Memberships", "HeadOfSports", "Memberships"),
-            ("Bookings", "HeadOfSports", "Bookings"),
-            ("Chiefs", "HeadOfSports", "Chiefs"),
+            ("Dashboard", "SoSports", "Index"),
+            ("Facilities / Listings", "SoSports", "Facilities"),
+            ("Members", "SoSports", "Members"),
+            ("Membership Applications", "SoSports", "Applications"),
+            ("Memberships", "SoSports", "Memberships"),
+            ("Bookings", "SoSports", "Bookings"),
+            ("Chiefs", "SoSports", "Chiefs"),
             ("Staff", null, null),
-            ("Attendance", "HeadOfSports", "Attendance"),
-            ("Reports", "HeadOfSports", "Reports"),
-            ("Audit Logs", "HeadOfSports", "AuditLogs")
+            ("Attendance", "SoSports", "Attendance"),
+            ("Reports", "SoSports", "Reports"),
+            ("Audit Logs", "SoSports", "AuditLogs")
         ],
         AdminRole.Chief =>
         [

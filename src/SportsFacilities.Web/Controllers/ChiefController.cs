@@ -136,7 +136,7 @@ public class ChiefController(
             MemberIdCode = MemberIdGenerator.NextMembershipCode(db),
             StartDate = DateOnly.FromDateTime(DateTime.Today),
             Status = MembershipStatus.Pending,
-            IsFamilyEnabled = application.User!.Category is CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent
+            IsFamilyEnabled = application.User!.Category is CustomerCategory.CpoSailor or CustomerCategory.Officer
         };
         db.Memberships.Add(membership);
         await db.SaveChangesAsync();
@@ -345,9 +345,9 @@ public class ChiefController(
             ListingName = listing.Name,
             Capacity = listing.Capacity,
             IsActive = listing.IsActive,
-            BachelorPrice = prices.GetValueOrDefault(CustomerCategory.BachelorStudent, 0m),
-            MasterPrice = prices.GetValueOrDefault(CustomerCategory.MasterStudent, 0m),
-            OutsiderPrice = prices.GetValueOrDefault(CustomerCategory.Outsider, 0m)
+            CpoSailorPrice = prices.GetValueOrDefault(CustomerCategory.CpoSailor, 0m),
+            OfficerPrice = prices.GetValueOrDefault(CustomerCategory.Officer, 0m),
+            CivilianPrice = prices.GetValueOrDefault(CustomerCategory.Civilian, 0m)
         });
     }
 
@@ -426,13 +426,13 @@ public class ChiefController(
         // always resolves the most recent EffectiveFrom row for new bookings, while already
         //-created Bookings keep their own price snapshot regardless (§46/§54.28).
         db.Pricings.AddRange(
-            new Pricing { ListingId = listing.Id, Category = CustomerCategory.BachelorStudent, IsMemberPrice = false, Price = model.BachelorPrice },
-            new Pricing { ListingId = listing.Id, Category = CustomerCategory.MasterStudent, IsMemberPrice = false, Price = model.MasterPrice },
-            new Pricing { ListingId = listing.Id, Category = CustomerCategory.Outsider, IsMemberPrice = false, Price = model.OutsiderPrice });
+            new Pricing { ListingId = listing.Id, Category = CustomerCategory.CpoSailor, IsMemberPrice = false, Price = model.CpoSailorPrice },
+            new Pricing { ListingId = listing.Id, Category = CustomerCategory.Officer, IsMemberPrice = false, Price = model.OfficerPrice },
+            new Pricing { ListingId = listing.Id, Category = CustomerCategory.Civilian, IsMemberPrice = false, Price = model.CivilianPrice });
 
         await db.SaveChangesAsync();
         await audit.LogAsync(User, "ListingUpdated", "Listing", listing.Id,
-            newState: $"Capacity={model.Capacity?.ToString() ?? "unlimited"}, Active={model.IsActive}, Prices=B{model.BachelorPrice}/M{model.MasterPrice}/O{model.OutsiderPrice}");
+            newState: $"Capacity={model.Capacity?.ToString() ?? "unlimited"}, Active={model.IsActive}, Prices=B{model.CpoSailorPrice}/M{model.OfficerPrice}/O{model.CivilianPrice}");
 
         TempData["ReviewSuccess"] = $"{listing.Name} updated.";
         return RedirectToAction(nameof(Listings));

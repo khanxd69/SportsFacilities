@@ -9,7 +9,7 @@ namespace SportsFacilities.Web.Models.Account;
 // error; it is never trusted for authorization.
 public class AdminLoginViewModel
 {
-    public AdminRole SelectedTab { get; set; } = AdminRole.HeadOfSports;
+    public AdminRole SelectedTab { get; set; } = AdminRole.SoSports;
 
     [Required(ErrorMessage = "Email is required.")]
     [EmailAddress(ErrorMessage = "Enter a valid email address.")]

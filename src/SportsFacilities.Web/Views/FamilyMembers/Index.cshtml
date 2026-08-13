@@ -14,8 +14,8 @@
 @if (!Model.IsCategoryEligible)
 {
     <p class="text-body-secondary">
-        Family membership is only available for Bachelor and Master Student accounts.
-        Outsider accounts do not include family membership (Dev-Docs §6A.5).
+        Family membership is only available for @CustomerCategory.CpoSailor.DisplayName() and @CustomerCategory.Officer.DisplayName() accounts.
+        @CustomerCategory.Civilian.DisplayName() accounts do not include family membership (Dev-Docs §6A.5).
     </p>
 }
 else if (Model.FamilyEnabledMembership is null)

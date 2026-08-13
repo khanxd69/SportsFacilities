@@ -8,7 +8,7 @@
 <a asp-action="SearchMembers" class="d-inline-block mb-3">&larr; Search Members</a>
 
 <h1 class="mb-1">Book for @customer.FullName</h1>
-<p class="text-body-secondary mb-4">@customer.Email &middot; @customer.Category</p>
+<p class="text-body-secondary mb-4">@customer.Email &middot; @customer.Category.DisplayName()</p>
 
 @if (assignedListings.Count == 0)
 {

@@ -2,7 +2,7 @@
 @{
     Layout = "_CustomerLayout";
     ViewData["Title"] = "My Profile";
-    var isStudent = Model.Category is CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent;
+    var isStudent = Model.Category is CustomerCategory.CpoSailor or CustomerCategory.Officer;
 }
 
 <h1 class="mb-4">My Profile</h1>

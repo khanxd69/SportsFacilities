@@ -3,8 +3,8 @@ using SportsFacilities.Web.Data.Entities;
 namespace SportsFacilities.Web.Models.Admin;
 
 // Dev-Docs §34. Revenue is summed from completed Payments (Cash + Online) now that a Payment
-// row exists for every path, not just Staff-recorded cash — see HeadOfSportsController.Index.
-public class HeadOfSportsDashboardViewModel
+// row exists for every path, not just Staff-recorded cash — see SoSportsController.Index.
+public class SoSportsDashboardViewModel
 {
     public required int TotalMembers { get; init; }
     public required int ActiveMemberships { get; init; }

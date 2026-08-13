@@ -3,12 +3,7 @@
     Layout = "_CustomerLayout";
     ViewData["Title"] = "My Dashboard";
     var user = Model.User;
-    var categoryLabel = user.Category switch
-    {
-        CustomerCategory.BachelorStudent => "Bachelor Student",
-        CustomerCategory.MasterStudent => "Master Student",
-        _ => "Outsider"
-    };
+    var categoryLabel = user.Category.DisplayName();
 }
 
 <h1 class="mb-1">Welcome, @user.FullName</h1>

@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
 using SportsFacilities.Web.Models;
+using SportsFacilities.Web.Models.Home;
 
 namespace SportsFacilities.Web.Controllers;
 
@@ -15,7 +17,20 @@ public class HomeController(ApplicationDbContext db) : Controller
             .Include(f => f.Listings)
             .OrderBy(f => f.Name)
             .ToListAsync();
-        return View(facilities);
+
+        // Landing page stats strip — all real counts, no fabricated figures.
+        var listingCount = await db.Listings.CountAsync();
+        var membershipPlanCount = await db.MembershipPlans.CountAsync(p => p.IsActive);
+        var confirmedBookingCount = await db.Bookings.CountAsync(b => b.Status == BookingStatus.Confirmed);
+
+        return View(new HomeIndexViewModel
+        {
+            Facilities = facilities,
+            FacilityCount = facilities.Count,
+            ListingCount = listingCount,
+            MembershipPlanCount = membershipPlanCount,
+            ConfirmedBookingCount = confirmedBookingCount
+        });
     }
 
     public IActionResult Privacy()

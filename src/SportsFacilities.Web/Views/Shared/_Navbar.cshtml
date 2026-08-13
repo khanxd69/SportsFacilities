@@ -1,15 +1,21 @@
 @{
     // Top nav. Customer links (Dev-Docs §50) only show for Customer accounts — Admin
-    // accounts (Head of Sports/Chief/Staff) get a link to their own dashboard instead,
+    // accounts (S/O Sports/Chief/Staff) get a link to their own dashboard instead,
     // since none of the customer-facing pages apply to them.
     var isAdmin = User.HasClaim("AccountType", "Admin");
-    var adminHomeController = User.IsInRole(nameof(AdminRole.HeadOfSports)) ? "HeadOfSports"
+    var adminHomeController = User.IsInRole(nameof(AdminRole.SoSports)) ? "SoSports"
         : User.IsInRole(nameof(AdminRole.Chief)) ? "Chief"
         : "Staff";
 }
-<nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+<nav class="navbar navbar-expand-sm navbar-dark site-header mb-3">
     <div class="container-fluid">
-        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Sports Facilities</a>
+        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+            <img src="~/images/logo-white.png" alt="" class="brand-crest" />
+            <span>
+                <span class="brand-1 d-block">SPORTS FACILITIES</span>
+                <span class="brand-2 d-block">Booking Platform</span>
+            </span>
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
                 aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -19,22 +25,22 @@
                 @if (!isAdmin)
                 {
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Facilities" asp-action="Index">Facilities</a>
+                        <a class="nav-link" asp-controller="Facilities" asp-action="Index">Facilities</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Memberships" asp-action="Index">Memberships</a>
+                        <a class="nav-link" asp-controller="Memberships" asp-action="Index">Memberships</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Bookings" asp-action="Mine">Bookings</a>
+                        <a class="nav-link" asp-controller="Bookings" asp-action="Mine">Bookings</a>
                     </li>
                 }
                 else
                 {
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="@adminHomeController" asp-action="Index">Dashboard</a>
+                        <a class="nav-link" asp-controller="@adminHomeController" asp-action="Index">Dashboard</a>
                     </li>
                 }
             </ul>
@@ -42,21 +48,21 @@
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <li class="nav-item d-flex align-items-center">
-                        <span class="nav-link text-dark disabled">Welcome, @User.Identity.Name</span>
+                        <span class="nav-link disabled">Welcome, @User.Identity.Name</span>
                     </li>
                     <li class="nav-item">
                         <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                            <button type="submit" class="nav-link text-dark btn btn-link">Log Out</button>
+                            <button type="submit" class="nav-link btn btn-link">Log Out</button>
                         </form>
                     </li>
                 }
                 else
                 {
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Sign Up</a>
+                        <a class="nav-link" asp-controller="Account" asp-action="Register">Sign Up</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Log In</a>
+                        <sf-button variant="gold" size="sm" href="@Url.Action("Login", "Account")">Log In</sf-button>
                     </li>
                 }
             </ul>

@@ -28,7 +28,7 @@ public class AccountController(
     [HttpGet]
     public IActionResult RegisterStudent(CustomerCategory category)
     {
-        if (category is not (CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent))
+        if (category is not (CustomerCategory.CpoSailor or CustomerCategory.Officer))
         {
             return RedirectToAction(nameof(Register));
         }
@@ -39,7 +39,7 @@ public class AccountController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RegisterStudent(RegisterStudentViewModel model)
     {
-        if (model.Category is not (CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent))
+        if (model.Category is not (CustomerCategory.CpoSailor or CustomerCategory.Officer))
         {
             return RedirectToAction(nameof(Register));
         }
@@ -82,11 +82,11 @@ public class AccountController(
     }
 
     [HttpGet]
-    public IActionResult RegisterOutsider() => View(new RegisterOutsiderViewModel());
+    public IActionResult RegisterCivilian() => View(new RegisterCivilianViewModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RegisterOutsider(RegisterOutsiderViewModel model)
+    public async Task<IActionResult> RegisterCivilian(RegisterCivilianViewModel model)
     {
         if (await db.Users.AnyAsync(u => u.Email == model.Email))
         {
@@ -104,7 +104,7 @@ public class AccountController(
             FullName = model.FullName,
             Email = model.Email,
             PhoneNumber = model.PhoneNumber,
-            Category = CustomerCategory.Outsider,
+            Category = CustomerCategory.Civilian,
             PasswordHash = string.Empty
         };
         user.PasswordHash = userPasswordHasher.HashPassword(user, password);
@@ -178,7 +178,7 @@ public class AccountController(
     }
 
     [HttpGet]
-    public IActionResult AdminLogin(AdminRole selectedTab = AdminRole.HeadOfSports)
+    public IActionResult AdminLogin(AdminRole selectedTab = AdminRole.SoSports)
     {
         return View(new AdminLoginViewModel { SelectedTab = selectedTab });
     }

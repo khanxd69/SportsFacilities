@@ -10,12 +10,14 @@ using SportsFacilities.Web.Services;
 
 namespace SportsFacilities.Web.Controllers;
 
-// Head of Sports admin area (§33). This is the actual unblocking dependency for the rest of
-// the admin hierarchy — Chiefs don't exist until Head of Sports creates them (§36), and
-// Staff don't exist until a Chief creates them (§37) — so this had to come before a real
-// Chief/Staff module could be anything more than a shell.
-[Authorize(Policy = AuthPolicies.HeadOfSports)]
-public class HeadOfSportsController(
+// S/O Sports admin area (§33, was "Head of Sports" before the 2026-08-13 naval rebrand —
+// controller/route/view-folder renamed too, not just display text, per explicit request).
+// This is the actual unblocking dependency for the rest of the admin hierarchy — Chiefs
+// don't exist until S/O Sports creates them (§36), and Staff don't exist until a Chief
+// creates them (§37) — so this had to come before a real Chief/Staff module could be
+// anything more than a shell.
+[Authorize(Policy = AuthPolicies.SoSports)]
+public class SoSportsController(
     ApplicationDbContext db,
     IPasswordHasher<AdminAccount> adminPasswordHasher,
     IEmailSender emailSender,
@@ -24,8 +26,8 @@ public class HeadOfSportsController(
 {
     public async Task<IActionResult> Index()
     {
-        ViewData["Title"] = "Head of Sports Dashboard";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["Title"] = $"{AdminRole.SoSports.DisplayName()} Dashboard";
+        ViewData["AdminRole"] = AdminRole.SoSports;
 
         var monthStart = new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1);
         var today = DateOnly.FromDateTime(DateTime.Today);
@@ -68,7 +70,7 @@ public class HeadOfSportsController(
             .Select(g => new { Category = g.Key, Count = g.Count() })
             .ToListAsync();
 
-        return View(new HeadOfSportsDashboardViewModel
+        return View(new SoSportsDashboardViewModel
         {
             TotalMembers = totalMembers,
             ActiveMemberships = activeMemberships,
@@ -78,13 +80,13 @@ public class HeadOfSportsController(
             StaffPresentToday = staffPresentToday,
             UpcomingBookings = upcomingBookings,
             FacilityUsage = facilityUsage.Select(f => (f.FacilityName, f.Count)).ToList(),
-            CategoryDistribution = categoryDistribution.Select(c => (c.Category.ToString(), c.Count)).ToList()
+            CategoryDistribution = categoryDistribution.Select(c => (c.Category.DisplayName(), c.Count)).ToList()
         });
     }
 
     public async Task<IActionResult> Chiefs()
     {
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
         var chiefs = await db.AdminAccounts
             .Where(a => a.Role == AdminRole.Chief)
             .ToListAsync();
@@ -96,7 +98,7 @@ public class HeadOfSportsController(
     [HttpGet]
     public async Task<IActionResult> CreateChief()
     {
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
         await PopulateAvailableFacilitiesAsync();
         return View(new CreateChiefViewModel());
     }
@@ -105,7 +107,7 @@ public class HeadOfSportsController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateChief(CreateChiefViewModel model)
     {
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
 
         if (await db.AdminAccounts.AnyAsync(a => a.Email == model.Email))
         {
@@ -157,7 +159,7 @@ public class HeadOfSportsController(
     [HttpGet]
     public IActionResult ChiefCreated()
     {
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
         if (TempData["ChiefCreatedEmail"] is not string email)
         {
             return RedirectToAction(nameof(Chiefs));
@@ -171,7 +173,7 @@ public class HeadOfSportsController(
     public async Task<IActionResult> Members(string? query)
     {
         ViewData["Title"] = "Members";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
         ViewBag.Query = query;
 
         var users = db.Users.AsQueryable();
@@ -185,7 +187,7 @@ public class HeadOfSportsController(
     public async Task<IActionResult> Memberships()
     {
         ViewData["Title"] = "Memberships";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
 
         var memberships = await db.Memberships
             .Include(m => m.User)
@@ -198,7 +200,7 @@ public class HeadOfSportsController(
     public async Task<IActionResult> Bookings(string? status)
     {
         ViewData["Title"] = "Bookings";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
         ViewBag.SelectedStatus = status;
 
         var bookings = db.Bookings
@@ -216,7 +218,7 @@ public class HeadOfSportsController(
     public async Task<IActionResult> Applications()
     {
         ViewData["Title"] = "Membership Applications";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
 
         var applications = await db.MembershipApplications
             .Include(a => a.User)
@@ -229,7 +231,7 @@ public class HeadOfSportsController(
     public async Task<IActionResult> AuditLogs(string? entityType)
     {
         ViewData["Title"] = "Audit Logs";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
 
         var query = db.AuditLogs.AsQueryable();
         if (!string.IsNullOrEmpty(entityType))
@@ -252,7 +254,7 @@ public class HeadOfSportsController(
     public async Task<IActionResult> Facilities()
     {
         ViewData["Title"] = "Facilities & Listings";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
 
         var facilities = await db.Facilities
             .Include(f => f.ChiefAccount)
@@ -267,7 +269,7 @@ public class HeadOfSportsController(
     public async Task<IActionResult> Reports()
     {
         ViewData["Title"] = "Reports";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
 
         const int monthsBack = 6;
         var earliestMonth = new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-(monthsBack - 1));
@@ -299,7 +301,7 @@ public class HeadOfSportsController(
     public async Task<IActionResult> Attendance()
     {
         ViewData["Title"] = "Attendance";
-        ViewData["AdminRole"] = AdminRole.HeadOfSports;
+        ViewData["AdminRole"] = AdminRole.SoSports;
 
         var records = await db.Attendances
             .Include(a => a.StaffAccount)

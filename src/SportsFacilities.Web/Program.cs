@@ -34,7 +34,7 @@ builder.Services
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(AuthPolicies.Customer, policy => policy.RequireClaim("AccountType", "Customer"))
     .AddPolicy(AuthPolicies.Admin, policy => policy.RequireClaim("AccountType", "Admin"))
-    .AddPolicy(AuthPolicies.HeadOfSports, policy => policy.RequireClaim(System.Security.Claims.ClaimTypes.Role, nameof(AdminRole.HeadOfSports)))
+    .AddPolicy(AuthPolicies.SoSports, policy => policy.RequireClaim(System.Security.Claims.ClaimTypes.Role, nameof(AdminRole.SoSports)))
     .AddPolicy(AuthPolicies.Chief, policy => policy.RequireClaim(System.Security.Claims.ClaimTypes.Role, nameof(AdminRole.Chief)))
     .AddPolicy(AuthPolicies.Staff, policy => policy.RequireClaim(System.Security.Claims.ClaimTypes.Role, nameof(AdminRole.Staff)));
 
@@ -44,7 +44,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-    DbSeeder.SeedDefaultHeadOfSports(db, logger);
+    DbSeeder.SeedDefaultSoSports(db, logger);
     DbSeeder.SeedFacilitiesAndListings(db);
     DbSeeder.SeedDefaultTimeSlots(db);
     DbSeeder.SeedPlaceholderPricing(db);

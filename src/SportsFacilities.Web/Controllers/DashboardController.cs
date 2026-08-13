@@ -89,7 +89,7 @@ public class DashboardController(ApplicationDbContext db) : Controller
 
         user.FullName = model.FullName;
         user.PhoneNumber = model.PhoneNumber;
-        if (user.Category is CustomerCategory.BachelorStudent or CustomerCategory.MasterStudent)
+        if (user.Category is CustomerCategory.CpoSailor or CustomerCategory.Officer)
         {
             user.Designation = model.Designation;
         }

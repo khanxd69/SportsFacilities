@@ -2,8 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SportsFacilities.Web.Models.Account;
 
-// No P Number field — Outsiders don't provide one (Dev-Docs §6A.2).
-public class RegisterOutsiderViewModel
+// No P Number field — Civilians don't provide one (Dev-Docs §6A.2).
+public class RegisterCivilianViewModel
 {
     [Required(ErrorMessage = "Full name is required.")]
     public string FullName { get; set; } = string.Empty;

@@ -33,7 +33,7 @@
                 <tr>
                     <td>@user.FullName</td>
                     <td>@user.Email</td>
-                    <td>@user.Category</td>
+                    <td>@user.Category.DisplayName()</td>
                     <td>@(user.PNumber ?? "—")</td>
                     <td>@user.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
                 </tr>

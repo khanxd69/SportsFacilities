@@ -1,6 +1,6 @@
 @model SportsFacilities.Web.Models.Account.RegisterStudentViewModel
 @{
-    var categoryLabel = Model.Category == CustomerCategory.BachelorStudent ? "Bachelor Student" : "Master Student";
+    var categoryLabel = Model.Category.DisplayName();
     ViewData["Title"] = $"Sign Up — {categoryLabel}";
 }
 
