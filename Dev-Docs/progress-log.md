@@ -86,7 +86,7 @@ dotnet watch run        # hot-reloads Razor/CSS — use this over `dotnet run` f
 PostgreSQL must be running locally; connection string lives in `dotnet user-secrets`, not in any tracked file. EF Core migrations are **not** auto-applied on startup — after pulling schema changes, run `dotnet ef database update` (if `dotnet ef` isn't on PATH, it's installed at `%USERPROFILE%\.dotnet\tools\dotnet-ef.exe`).
 
 ## Git state
-`1ae3fa5` (Phase 1 scaffold), `1a15b41` (Phases 2-8), `eba0133` (Phase 9 + full admin hierarchy + audit trail), `50cc661` (payments, per-listing timings, attendance, HoS Facilities/Reports/Attendance pages, the Golf Chief fix) are committed on `master`. Everything else — the naval rebrand (display pass + code-identifier rename) and the landing page design port — is **uncommitted** as of this note; the user explicitly wants to test it manually before committing. Check `git status` before assuming otherwise.
+Working tree clean on `master`: `1ae3fa5` (Phase 1 scaffold), `1a15b41` (Phases 2-8), `eba0133` (Phase 9 + full admin hierarchy + audit trail), `50cc661` (payments, per-listing timings, attendance, HoS Facilities/Reports/Attendance pages, the Golf Chief fix), `ea121a4` (naval terminology rebrand at every layer — display/code/routes/controllers/files — plus the landing page + shared chrome design port).
 
 ## Recommended plan for the redesign day (landing page + shared chrome now done, rest still pending)
 Design tokens (`site.scss`) and the highest-traffic shared chrome (`_Navbar`, `_Footer`, the landing page) are now done — see "Landing page + design system port" above. What's left:
