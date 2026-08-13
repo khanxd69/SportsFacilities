@@ -86,7 +86,14 @@ dotnet watch run        # hot-reloads Razor/CSS — use this over `dotnet run` f
 PostgreSQL must be running locally; connection string lives in `dotnet user-secrets`, not in any tracked file. EF Core migrations are **not** auto-applied on startup — after pulling schema changes, run `dotnet ef database update` (if `dotnet ef` isn't on PATH, it's installed at `%USERPROFILE%\.dotnet\tools\dotnet-ef.exe`).
 
 ## Git state
-Working tree clean on `master`: `1ae3fa5` (Phase 1 scaffold), `1a15b41` (Phases 2-8), `eba0133` (Phase 9 + full admin hierarchy + audit trail), `50cc661` (payments, per-listing timings, attendance, HoS Facilities/Reports/Attendance pages, the Golf Chief fix), `ea121a4` (naval terminology rebrand at every layer — display/code/routes/controllers/files — plus the landing page + shared chrome design port).
+Working tree clean on `main` (renamed from `master` on 2026-08-13 to match the GitHub repo's default branch): `1ae3fa5` (Phase 1 scaffold), `1a15b41` (Phases 2-8), `eba0133` (Phase 9 + full admin hierarchy + audit trail), `50cc661` (payments, per-listing timings, attendance, HoS Facilities/Reports/Attendance pages, the Golf Chief fix), `ea121a4` (naval terminology rebrand at every layer — display/code/routes/controllers/files — plus the landing page + shared chrome design port), `3352427` (doc note).
+
+## Remote / collaboration setup (2026-08-13)
+Pushed to GitHub: `https://github.com/pitchcraftmotions-maker/NRC-SPORTS-A` (private repo, owner `pitchcraftmotions-maker`). `gh` CLI is installed and authenticated on this machine (`gh auth status` to check).
+
+**Workflow for multiple people, going forward**: feature branch → push → `gh pr create` → merge into `main`. **Not pushing directly to `main` once collaborators are added** — even though nothing technically stops it. GitHub's branch-protection rules (required reviews, blocked force-pushes) need GitHub Pro/Team on a *private* repo — this repo is on the free tier, so protection isn't technically enforced. The user explicitly chose to rely on convention rather than pay or make the repo public; revisit if that trade-off stops being acceptable (e.g., someone accidentally force-pushes over someone else's work).
+
+Note: this repo briefly had two divergent branches (`main` auto-created by GitHub with a placeholder README, `master` with all the real project history) — resolved by renaming `master` to `main` and force-pushing to replace the placeholder, then deleting the old `master` ref. If you ever see references to `master` in old notes/links, they're stale — `main` is the only branch now.
 
 ## Recommended plan for the redesign day (landing page + shared chrome now done, rest still pending)
 Design tokens (`site.scss`) and the highest-traffic shared chrome (`_Navbar`, `_Footer`, the landing page) are now done — see "Landing page + design system port" above. What's left:
