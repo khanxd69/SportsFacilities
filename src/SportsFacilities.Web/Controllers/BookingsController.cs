@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Services;
 
 namespace SportsFacilities.Web.Controllers;
@@ -14,6 +15,7 @@ namespace SportsFacilities.Web.Controllers;
 // right after (SIMULATED GATEWAY — see Services/PaymentGatewayService.cs). Golf is excluded
 // throughout — the prototype does not implement Golf booking (§40/§41).
 [Authorize(Policy = AuthPolicies.Customer)]
+[AppShell]
 public class BookingsController(ApplicationDbContext db, BookingService bookingService, AuditService audit) : Controller
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -24,7 +26,8 @@ public class BookingsController(ApplicationDbContext db, BookingService bookingS
             .Include(l => l.Facility)
             .FirstOrDefaultAsync(l => l.Id == listingId && l.IsActive);
 
-        if (listing?.Facility is null || listing.Facility.CoveredByMembership != MembershipType.Gymnasium)
+        if (listing?.Facility is null || listing.Facility.CoveredByMembership != MembershipType.Gymnasium
+            || !listing.Facility.IsActive)
         {
             return NotFound();
         }

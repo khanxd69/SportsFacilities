@@ -3,19 +3,23 @@
     ViewData["Title"] = "Facilities";
 }
 
-<h1 class="text-center mb-4">Facilities</h1>
+<div class="page-intro">
+    <h1>Facilities</h1>
+    <p>Explore every sport and space available to you — pick a category to see what's on offer.</p>
+</div>
 
-<div class="row row-cols-1 row-cols-md-3 g-4">
+<div class="facility-grid">
     @foreach (var facility in Model)
     {
-        <div class="col">
-            <sf-card title="@facility.Name" subtitle="@facility.Listings.Count listings">
-                <p>@facility.Description</p>
-                <p class="text-body-secondary small mb-3">@string.Join(", ", facility.Listings.Select(l => l.Name))</p>
-                <sf-button variant="outline-primary" size="sm" href="@Url.Action("Details", new { id = facility.Id })">
-                    View Listings
-                </sf-button>
-            </sf-card>
-        </div>
+        <a class="facility-card" href="@Url.Action("Details", new { id = facility.Id })">
+            <div class="facility-card-photo">
+                <img src="@SportImageCatalog.Url(facility.Name, 640, 480)" alt="@facility.Name"                     onerror="this.onerror=null;this.src='/images/sports/fallback.svg'" />
+            </div>
+            <div class="facility-card-body">
+                <h2>@facility.Name</h2>
+                <div class="facility-card-amenities-label">Amenities</div>
+                <p class="facility-card-amenities">@string.Join(" · ", facility.Listings.Select(l => l.Name))</p>
+            </div>
+        </a>
     }
 </div>

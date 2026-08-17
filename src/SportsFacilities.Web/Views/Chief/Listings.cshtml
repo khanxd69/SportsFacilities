@@ -3,16 +3,18 @@
     Layout = "_AdminLayout";
 }
 
-<h1 class="mb-4">Listings</h1>
+<div class="app-page-header">
+    <h1>Listings</h1>
+</div>
 
 @if (TempData["ReviewSuccess"] is string success)
 {
-    <div class="alert alert-success">@success</div>
+    <div class="app-alert app-alert-success">@success</div>
 }
 
 @if (Model.Count == 0)
 {
-    <p class="text-body-secondary fst-italic">No listings found for your facility.</p>
+    <div class="app-empty">No listings found for your facility.</div>
 }
 else
 {
@@ -34,7 +36,7 @@ else
                         <td>@listing.Name</td>
                         <td>@listing.Facility?.Name</td>
                         <td>@(listing.Capacity?.ToString() ?? "Unlimited")</td>
-                        <td>@(listing.IsActive ? "Active" : "Inactive")</td>
+                        <td><sf-status-badge status="@(listing.IsActive ? "Active" : "Inactive")" /></td>
                         <td>
                             <sf-button variant="outline-primary" size="sm" href="@Url.Action("EditListing", new { id = listing.Id })">
                                 Edit

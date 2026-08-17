@@ -7,15 +7,14 @@
     <div class="hero-bg"></div>
     <div class="hero-content">
         <div class="hero-crest">
-            <img src="~/images/logo-white.png" alt="" />
+            <img src="~/images/logo-white.png" alt="Pakistan Navy Sports crest" />
         </div>
         <div class="hero-ar arabic">حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ</div>
         <div class="hero-ar-en">&quot;Allah is sufficient for us, and He is the best disposer of affairs.&quot; — Motto of the Pakistan Navy</div>
-        <div class="eyebrow hero-eyebrow">Pakistan Navy Sports &amp; Welfare Directorate</div>
-        <h1>Serve. Play. Belong.</h1>
+        <h1>Naval Sports Facilities</h1>
         <p class="hero-lead">
-            The official booking network for Sports Facilities Management &amp; Booking Platform —
-            for Officers, CPO/Sailors, and registered Civilians alike.
+            From the courts to the greens, book your next game in moments — and join a thriving
+            community built around sport. Premier facilities, effortless access, every day.
         </p>
         <div class="hero-ctas">
             <sf-button variant="gold" size="lg" href="#apply-section">Register Now</sf-button>
@@ -24,43 +23,26 @@
     </div>
 </div>
 
-<div class="stats-strip" id="stats-strip"
-     data-stat-facilities="@Model.FacilityCount"
-     data-stat-listings="@Model.ListingCount"
-     data-stat-plans="@Model.MembershipPlanCount"
-     data-stat-bookings="@Model.ConfirmedBookingCount">
-    <div class="stat"><div class="n" data-count="@Model.FacilityCount">0</div><div class="l">Active Facilities</div></div>
-    <div class="stat"><div class="n" data-count="@Model.ListingCount">0</div><div class="l">Bookable Listings</div></div>
-    <div class="stat"><div class="n" data-count="@Model.MembershipPlanCount">0</div><div class="l">Membership Plans</div></div>
-    <div class="stat"><div class="n" data-count="@Model.ConfirmedBookingCount">0</div><div class="l">Confirmed Bookings</div></div>
-</div>
-
 <section class="apply-section" id="apply-section">
     <div class="section-head">
-        <div class="eyebrow">Step 1 of 2</div>
         <h2>Start your registration</h2>
-        <p>Choose the option that matches your status. Facility chiefs and staff sign in under one door.</p>
     </div>
     <div class="role-grid">
         <a class="role-card" href="@Url.Action("RegisterStudent", "Account", new { category = CustomerCategory.Officer })">
-            <div class="ic">⚓</div>
             <h3>@CustomerCategory.Officer.DisplayName()</h3>
-            <p>Serving and retired officers. Register with your P Number.</p>
+            <p>Full access to every facility and membership tier — book courts, courses, and more with your P Number.</p>
         </a>
         <a class="role-card" href="@Url.Action("RegisterCivilian", "Account")">
-            <div class="ic">🪪</div>
             <h3>@CustomerCategory.Civilian.DisplayName()</h3>
-            <p>Register as a civilian member. Booking &amp; membership only, no P Number needed.</p>
+            <p>Join as a civilian member and enjoy bookings and memberships across our sports facilities — no P Number required.</p>
         </a>
         <a class="role-card" href="@Url.Action("RegisterStudent", "Account", new { category = CustomerCategory.CpoSailor })">
-            <div class="ic">🚢</div>
             <h3>@CustomerCategory.CpoSailor.DisplayName()</h3>
-            <p>Serving CPOs and Sailors. Register with your P Number.</p>
+            <p>Serving CPOs and Sailors get full access to bookings and memberships — register with your P Number.</p>
         </a>
         <a class="role-card" href="@Url.Action("AdminLogin", "Account")">
-            <div class="ic">🏟</div>
             <h3>Facility Login</h3>
-            <p>Chief of facility or operations staff — bookings, walk-ins, facilities, memberships.</p>
+            <p>For facility chiefs and operations staff managing bookings, walk-ins, and memberships.</p>
         </a>
     </div>
     <div class="link-row text-center mt-3">
@@ -68,7 +50,7 @@
     </div>
     <div class="text-center mt-3">
         <a asp-controller="Account" asp-action="AdminLogin" class="text-muted small fw-semibold">
-            Directorate staff — @AdminRole.SoSports.DisplayName() Admin Console
+            Staff — @AdminRole.SoSports.DisplayName() Admin Console
         </a>
     </div>
 </section>
@@ -80,7 +62,7 @@
             <div class="eyebrow">Inaugurated by Rear Admiral Saqib Ilyas, SI(M)</div>
             <h2>A vision for welfare through sport, across the Fleet.</h2>
             <p>
-                Sports Facilities Management &amp; Booking Platform was inaugurated under the leadership of Rear
+                Naval Sports Facilities Management &amp; Booking Platform was inaugurated under the leadership of Rear
                 Admiral Saqib Ilyas, SI(M), whose vision was to bring every sporting and recreational facility onto
                 a single, transparent digital platform — accessible to serving officers, CPO/sailors, retired
                 personnel and their families, alongside registered civilian members.

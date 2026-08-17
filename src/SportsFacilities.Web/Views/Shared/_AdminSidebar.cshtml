@@ -1,61 +1,68 @@
 @model SportsFacilities.Web.Constants.AdminRole
 @{
-    // Admin sidebar, scoped by role per Dev-Docs §50. Dashboard/Chiefs (Head of Sports) and
-    // Dashboard/Applications (Chief) are real now; the rest stay disabled placeholders until
-    // their own phase (Facility/listing management, Staff module, reporting, audit, etc).
-    List<(string Label, string? Controller, string? Action)> items = Model switch
+    // Admin sidebar, scoped by role per Dev-Docs §50, restyled per Dev-Docs/design-system-v2.md
+    // (Ops Console). Nav items/routes are unchanged from before the visual pass — only the
+    // rendering (icon, current-page state, "planned" treatment for not-yet-built pages) is new.
+    List<(string Label, string? Controller, string? Action, string Icon)> items = Model switch
     {
         AdminRole.SoSports =>
         [
-            ("Dashboard", "SoSports", "Index"),
-            ("Facilities / Listings", "SoSports", "Facilities"),
-            ("Members", "SoSports", "Members"),
-            ("Membership Applications", "SoSports", "Applications"),
-            ("Memberships", "SoSports", "Memberships"),
-            ("Bookings", "SoSports", "Bookings"),
-            ("Chiefs", "SoSports", "Chiefs"),
-            ("Staff", null, null),
-            ("Attendance", "SoSports", "Attendance"),
-            ("Reports", "SoSports", "Reports"),
-            ("Audit Logs", "SoSports", "AuditLogs")
+            ("Dashboard", "SoSports", "Index", "dashboard"),
+            ("Facilities / Listings", "SoSports", "Facilities", "building"),
+            ("Members", "SoSports", "Members", "users"),
+            ("Membership Applications", "SoSports", "Applications", "clipboard"),
+            ("Memberships", "SoSports", "Memberships", "badge"),
+            ("Bookings", "SoSports", "Bookings", "calendar"),
+            ("Chiefs", "SoSports", "Chiefs", "shield"),
+            ("Staff", null, null, "user-check"),
+            ("Attendance", "SoSports", "Attendance", "clock"),
+            ("Reports", "SoSports", "Reports", "bar-chart"),
+            ("Audit Logs", "SoSports", "AuditLogs", "file-text")
         ],
         AdminRole.Chief =>
         [
-            ("Dashboard", "Chief", "Index"),
-            ("My Facility", null, null),
-            ("Listings", "Chief", "Listings"),
-            ("Bookings", null, null),
-            ("Memberships", null, null),
-            ("Applications", "Chief", "Applications"),
-            ("Staff", "Chief", "Staff"),
-            ("Staff Permissions", "Chief", "Staff"),
-            ("Attendance", null, null),
-            ("Reports", null, null)
+            ("Dashboard", "Chief", "Index", "dashboard"),
+            ("My Facility", null, null, "building"),
+            ("Listings", "Chief", "Listings", "list"),
+            ("Bookings", "Chief", "Bookings", "calendar"),
+            ("Memberships", null, null, "badge"),
+            ("Applications", "Chief", "Applications", "clipboard"),
+            ("Staff", "Chief", "Staff", "user-check"),
+            ("Staff Permissions", "Chief", "Staff", "user-check"),
+            ("Attendance", "Chief", "Attendance", "clock")
         ],
         AdminRole.Staff =>
         [
-            ("Dashboard", "Staff", "Index"),
-            ("Assigned Listings", "Staff", "Index"),
-            ("Today's Bookings", "Staff", "Index"),
-            ("Upcoming Bookings", null, null),
-            ("Create Booking", "Staff", "SearchMembers"),
-            ("Cash / Offline Booking", "Staff", "SearchMembers"),
-            ("Active Members", "Staff", "SearchMembers"),
-            ("My Attendance", "Staff", "Index")
+            ("Dashboard", "Staff", "Index", "dashboard"),
+            ("Assigned Listings", "Staff", "Index", "list"),
+            ("Today's Bookings", "Staff", "Index", "calendar"),
+            ("Upcoming Bookings", null, null, "calendar"),
+            ("Create Booking", "Staff", "SearchMembers", "search"),
+            ("Cash / Offline Booking", "Staff", "SearchMembers", "cash"),
+            ("Active Members", "Staff", "SearchMembers", "users"),
+            ("My Attendance", "Staff", "Index", "clock")
         ],
         _ => []
     };
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 }
-<div class="list-group">
-    @foreach (var (label, controller, action) in items)
+<div class="app-sidebar-brand"><span class="dot"></span> Naval Sports Facilities · Admin</div>
+@foreach (var (label, controller, action, icon) in items)
+{
+    var isPlanned = controller is null;
+    var isActive = !isPlanned && string.Equals(controller, currentController, StringComparison.OrdinalIgnoreCase)
+                   && string.Equals(action, currentAction, StringComparison.OrdinalIgnoreCase);
+    if (isPlanned)
     {
-        @if (controller is not null)
-        {
-            <a asp-controller="@controller" asp-action="@action" class="list-group-item list-group-item-action">@label</a>
-        }
-        else
-        {
-            <a href="#" class="list-group-item list-group-item-action disabled" title="Coming in a later phase">@label</a>
-        }
+        <span class="app-nav-item is-planned" title="Coming in a later phase">
+            <sf-icon name="@icon" /> @label <span class="app-nav-tag">Soon</span>
+        </span>
     }
-</div>
+    else
+    {
+        <a asp-controller="@controller" asp-action="@action" class="app-nav-item @(isActive ? "is-active" : "")">
+            <sf-icon name="@icon" /> @label
+        </a>
+    }
+}

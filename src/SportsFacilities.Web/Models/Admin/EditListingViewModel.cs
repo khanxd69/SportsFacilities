@@ -27,4 +27,9 @@ public class EditListingViewModel
     [Required(ErrorMessage = "Civilian price is required.")]
     [Range(0, 1000000, ErrorMessage = "Enter a valid price.")]
     public decimal CivilianPrice { get; set; }
+
+    // Optional — only meaningful for informational (non-bookable) listings like Golf's, where
+    // there's a real access procedure to communicate but no booking flow to attach it to.
+    [MaxLength(2000, ErrorMessage = "Keep access instructions under 2000 characters.")]
+    public string? AccessInstructions { get; set; }
 }

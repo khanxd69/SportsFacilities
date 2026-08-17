@@ -1,0 +1,172 @@
+@model SportsFacilities.Web.Models.Admin.AttendanceViewModel
+@{
+    Layout = "_AdminLayout";
+    var monthNames = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.MonthNames;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="app-page-header">
+    <h1>Attendance</h1>
+    <p class="app-page-sub">@(string.Join(", ", Model.Facilities.Select(f => f.Name))) — mark your staff Present or Absent for any date.</p>
+</div>
+
+@if (TempData["ReviewSuccess"] is string success)
+{
+    <div class="app-alert app-alert-success">@success</div>
+}
+
+<form method="get" asp-action="Attendance" class="d-flex gap-2 align-items-end mb-4" style="flex-wrap: wrap;">
+    <div class="app-field mb-0" style="min-width: 240px;">
+        <label for="staffName" class="app-label">Staff Name</label>
+        <input type="text" id="staffName" name="staffName" class="app-input" value="@Model.StaffName" />
+    </div>
+    <sf-button type="submit" variant="secondary">Filter</sf-button>
+    <sf-button variant="outline-secondary" href="@Url.Action("Attendance")">Reset</sf-button>
+</form>
+
+<sf-card title="Today's Staff">
+    @if (Model.TodayRows.Count == 0)
+    {
+        <div class="app-empty">No staff yet — add staff from the Staff page.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Staff</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Check In</th>
+                        <th scope="col">Check Out</th>
+                        <th scope="col">Mark</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.TodayRows)
+                    {
+                        <tr>
+                            <td>@row.Staff.FullName</td>
+                            <td>
+                                @if (row.Record is null)
+                                {
+                                    <sf-status-badge status="Not Marked" />
+                                }
+                                else
+                                {
+                                    <sf-status-badge status="@row.Record.Status.ToString()" />
+                                }
+                            </td>
+                            <td>@(row.Record?.CheckInTime?.ToLocalTime().ToString("h:mm tt") ?? "—")</td>
+                            <td>@(row.Record?.CheckOutTime?.ToLocalTime().ToString("h:mm tt") ?? "—")</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <form method="post" asp-action="MarkAttendance">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="staffAccountId" value="@row.Staff.Id" />
+                                        <input type="hidden" name="date" value="@today.ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="status" value="Present" />
+                                        <sf-button type="submit" variant="success" size="sm">Present</sf-button>
+                                    </form>
+                                    <form method="post" asp-action="MarkAttendance">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="staffAccountId" value="@row.Staff.Id" />
+                                        <input type="hidden" name="date" value="@today.ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="status" value="Absent" />
+                                        <sf-button type="submit" variant="danger" size="sm">Absent</sf-button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</sf-card>
+
+<div class="mb-3"></div>
+
+<sf-card title="Mark Attendance for Another Date">
+    @if (Model.TodayRows.Count == 0)
+    {
+        <div class="app-empty">No staff yet.</div>
+    }
+    else
+    {
+        <form method="post" asp-action="MarkAttendance" class="d-flex gap-2 align-items-end" style="flex-wrap: wrap;">
+            @Html.AntiForgeryToken()
+            <div class="app-field mb-0" style="min-width: 220px;">
+                <label for="staffAccountId" class="app-label">Staff</label>
+                <select id="staffAccountId" name="staffAccountId" class="app-select">
+                    @foreach (var row in Model.TodayRows)
+                    {
+                        <option value="@row.Staff.Id">@row.Staff.FullName</option>
+                    }
+                </select>
+            </div>
+            <div class="app-field mb-0">
+                <label for="date" class="app-label">Date</label>
+                <input type="date" id="date" name="date" class="app-input" value="@today.ToString("yyyy-MM-dd")" max="@today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="app-field mb-0">
+                <label for="status" class="app-label">Status</label>
+                <select id="status" name="status" class="app-select">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                </select>
+            </div>
+            <sf-button type="submit" variant="primary">Save</sf-button>
+        </form>
+    }
+</sf-card>
+
+<div class="mb-3"></div>
+
+<sf-card title="@($"Monthly Summary — {monthNames[Model.Month - 1]} {Model.Year}")">
+    <form method="get" asp-action="Attendance" class="d-flex gap-2 align-items-end mb-3" style="flex-wrap: wrap;">
+        <input type="hidden" name="staffName" value="@Model.StaffName" />
+        <div class="app-field mb-0">
+            <label for="month" class="app-label">Month</label>
+            <select id="month" name="month" class="app-select">
+                @for (var m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(m == Model.Month)">@monthNames[m - 1]</option>
+                }
+            </select>
+        </div>
+        <div class="app-field mb-0">
+            <label for="year" class="app-label">Year</label>
+            <input type="number" id="year" name="year" class="app-input" value="@Model.Year" style="width: 100px;" />
+        </div>
+        <sf-button type="submit" variant="secondary">Go</sf-button>
+    </form>
+    @if (Model.MonthlyRows.Count == 0)
+    {
+        <div class="app-empty">No staff yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Staff</th>
+                        <th scope="col">Days Present</th>
+                        <th scope="col">Days Absent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.MonthlyRows)
+                    {
+                        <tr>
+                            <td>@row.Staff.FullName</td>
+                            <td>@row.PresentDays</td>
+                            <td>@row.AbsentDays</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</sf-card>

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
 using SportsFacilities.Web.Data.Entities;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Models.Admin;
 using SportsFacilities.Web.Services;
 
@@ -18,13 +19,15 @@ namespace SportsFacilities.Web.Controllers;
 // Gymnasium-type applications ([REC] interpretation — the spec doesn't assign a single owner
 // for a membership type that spans facilities).
 [Authorize(Policy = AuthPolicies.Chief)]
+[AppShell]
 public class ChiefController(
     ApplicationDbContext db,
     IPasswordHasher<AdminAccount> adminPasswordHasher,
     IEmailSender emailSender,
     IWebHostEnvironment environment,
     AuditService audit,
-    PaymentGatewayService gateway) : Controller
+    PaymentGatewayService gateway,
+    AttendanceService attendanceService) : Controller
 {
     private int CurrentChiefId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -317,6 +320,102 @@ public class ChiefController(
         return RedirectToAction(nameof(Staff));
     }
 
+    // Facility-scoped Attendance — a Chief's own staff (via AdminAccount.ChiefAdminId, same
+    // scoping as Staff()/AssignListings()), with the ability to mark Present/Absent for any
+    // date directly (MarkAttendance below), not just read back self-check-in timestamps.
+    public async Task<IActionResult> Attendance(string? staffName, int? month, int? year)
+    {
+        ViewData["Title"] = "Attendance";
+        ViewData["AdminRole"] = AdminRole.Chief;
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var selectedMonth = month is >= 1 and <= 12 ? month.Value : today.Month;
+        var selectedYear = year is > 0 ? year.Value : today.Year;
+
+        var staffQuery = db.AdminAccounts.Where(a => a.Role == AdminRole.Staff && a.ChiefAdminId == CurrentChiefId);
+        if (!string.IsNullOrWhiteSpace(staffName))
+        {
+            staffQuery = staffQuery.Where(a => a.FullName.Contains(staffName));
+        }
+        var staff = await staffQuery.OrderBy(a => a.FullName).ToListAsync();
+
+        var (todayRows, monthlyRows) = await attendanceService.BuildAsync(staff, selectedMonth, selectedYear);
+
+        return View(new AttendanceViewModel
+        {
+            Facilities = await db.Facilities.Where(f => f.ChiefAccountId == CurrentChiefId).ToListAsync(),
+            StaffName = staffName,
+            Month = selectedMonth,
+            Year = selectedYear,
+            TodayRows = todayRows,
+            MonthlyRows = monthlyRows
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarkAttendance(int staffAccountId, DateOnly date, AttendanceStatus status)
+    {
+        // Never trust the posted staffAccountId alone — only a staff member actually
+        // belonging to this Chief can have their attendance touched.
+        var staff = await db.AdminAccounts
+            .FirstOrDefaultAsync(a => a.Id == staffAccountId && a.Role == AdminRole.Staff && a.ChiefAdminId == CurrentChiefId);
+        if (staff is null)
+        {
+            return NotFound();
+        }
+
+        var record = await db.Attendances.FirstOrDefaultAsync(a => a.StaffAccountId == staffAccountId && a.Date == date);
+        if (record is null)
+        {
+            record = new Attendance { StaffAccountId = staffAccountId, Date = date };
+            db.Attendances.Add(record);
+        }
+        var previousStatus = record.Status;
+        record.Status = status;
+        await db.SaveChangesAsync();
+
+        await audit.LogAsync(User, "AttendanceMarked", "Attendance", record.Id,
+            previousState: previousStatus.ToString(), newState: $"{status} on {date:MMM d, yyyy} for {staff.FullName}");
+
+        TempData["ReviewSuccess"] = $"{staff.FullName} marked {status} for {date:MMM d, yyyy}.";
+        return RedirectToAction(nameof(Attendance));
+    }
+
+    // Facility-scoped Bookings oversight — same read-only, status-filtered shape as
+    // SoSportsController.Bookings, just restricted to listings under this Chief's own
+    // facilities. Includes each booking's latest Payment status alongside its BookingStatus
+    // (Dev-Docs: the two are deliberately separate fields, never conflated).
+    public async Task<IActionResult> Bookings(string? status)
+    {
+        ViewData["Title"] = "Bookings";
+        ViewData["AdminRole"] = AdminRole.Chief;
+        ViewBag.SelectedStatus = status;
+
+        var ownedListingIds = GetOwnedListingsQuery().Select(l => l.Id);
+        var bookingsQuery = db.Bookings
+            .Where(b => ownedListingIds.Contains(b.ListingId))
+            .Include(b => b.Listing)
+            .Include(b => b.User)
+            .AsQueryable();
+        if (!string.IsNullOrEmpty(status) && Enum.TryParse<BookingStatus>(status, out var parsedStatus))
+        {
+            bookingsQuery = bookingsQuery.Where(b => b.Status == parsedStatus);
+        }
+
+        var bookings = await bookingsQuery.OrderByDescending(b => b.Date).ThenByDescending(b => b.StartTime).Take(200).ToListAsync();
+
+        var bookingIds = bookings.Select(b => b.Id).ToList();
+        var payments = await db.Payments
+            .Where(p => p.ReferenceType == PaymentReferenceType.Booking && bookingIds.Contains(p.ReferenceId))
+            .ToListAsync();
+        ViewBag.LatestPaymentByBookingId = payments
+            .GroupBy(p => p.ReferenceId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(p => p.CreatedAt).First());
+
+        return View(bookings);
+    }
+
     public async Task<IActionResult> Listings()
     {
         ViewData["Title"] = "Listings";
@@ -347,7 +446,8 @@ public class ChiefController(
             IsActive = listing.IsActive,
             CpoSailorPrice = prices.GetValueOrDefault(CustomerCategory.CpoSailor, 0m),
             OfficerPrice = prices.GetValueOrDefault(CustomerCategory.Officer, 0m),
-            CivilianPrice = prices.GetValueOrDefault(CustomerCategory.Civilian, 0m)
+            CivilianPrice = prices.GetValueOrDefault(CustomerCategory.Civilian, 0m),
+            AccessInstructions = listing.AccessInstructions
         });
     }
 
@@ -421,6 +521,7 @@ public class ChiefController(
 
         listing.Capacity = model.Capacity;
         listing.IsActive = model.IsActive;
+        listing.AccessInstructions = string.IsNullOrWhiteSpace(model.AccessInstructions) ? null : model.AccessInstructions.Trim();
 
         // New Pricing rows are inserted rather than mutating existing ones — BookingService
         // always resolves the most recent EffectiveFrom row for new bookings, while already

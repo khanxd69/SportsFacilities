@@ -206,25 +206,48 @@ public class AccountController(
         // Authorization always uses admin.Role from the database — model.SelectedTab is
         // display-only and is never consulted here (Dev-Docs §35: backend must independently
         // verify the stored role on every request, regardless of which UI tab was used).
+        await SignInAdminAsync(admin);
+
+        // Chief accounts (and the seeded Head of Sports account) start with a temp
+        // credential and must change it on first login (§36). RequirePasswordChangeFilter
+        // (Filters/RequirePasswordChangeFilter.cs) enforces this on every later request too —
+        // not just this initial redirect — by reading the MustChangePassword claim set below.
+        if (admin.MustChangePassword)
+        {
+            return RedirectToAction(nameof(ChangePassword));
+        }
+        return RedirectToRoleHome(admin.Role);
+    }
+
+    // Signs the admin cookie in (or refreshes it) with the current MustChangePassword state.
+    // Used at login, and again right after a password change so the cookie's claim reflects
+    // the new state immediately — otherwise the old "must change" claim would linger for the
+    // rest of the browser session even though the DB row is already fixed.
+    private async Task SignInAdminAsync(AdminAccount admin)
+    {
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, admin.Id.ToString()),
             new(ClaimTypes.Name, admin.FullName),
             new(ClaimTypes.Email, admin.Email),
             new("AccountType", "Admin"),
-            new(ClaimTypes.Role, admin.Role.ToString())
+            new(ClaimTypes.Role, admin.Role.ToString()),
+            new("MustChangePassword", admin.MustChangePassword.ToString())
         };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-
-        // Chief accounts (and the seeded Head of Sports account) start with a temp
-        // credential and must change it on first login (§36).
-        if (admin.MustChangePassword)
-        {
-            return RedirectToAction(nameof(ChangePassword));
-        }
-        return RedirectToAction("Index", "Home");
     }
+
+    // Centralized role→dashboard redirect (Dev-Docs bug fix: AdminLogin/ChangePassword used to
+    // always send every admin to Home regardless of role). AdminRole is a closed enum owned by
+    // this codebase, so the switch is exhaustive without a fallback arm hiding a real bug.
+    private IActionResult RedirectToRoleHome(AdminRole role) => role switch
+    {
+        AdminRole.SoSports => RedirectToAction("Index", "SoSports"),
+        AdminRole.Chief => RedirectToAction("Index", "Chief"),
+        AdminRole.Staff => RedirectToAction("Index", "Staff"),
+        _ => throw new ArgumentOutOfRangeException(nameof(role), role, "Unknown admin role.")
+    };
 
     [HttpGet]
     [Authorize(Policy = AuthPolicies.Admin)]
@@ -258,8 +281,13 @@ public class AccountController(
         await db.SaveChangesAsync();
         await audit.LogAsync(User, "PasswordChanged", "AdminAccount", admin.Id);
 
+        // Re-sign-in so the MustChangePassword claim updates immediately — without this the
+        // cookie would still carry "true" and RequirePasswordChangeFilter would keep bouncing
+        // the user back here even though the DB row (and their new password) is already fine.
+        await SignInAdminAsync(admin);
+
         TempData["PasswordChanged"] = true;
-        return RedirectToAction("Index", "Home");
+        return RedirectToRoleHome(admin.Role);
     }
 
     [HttpGet]

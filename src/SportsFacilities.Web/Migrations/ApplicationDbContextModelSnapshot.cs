@@ -91,6 +91,9 @@ namespace SportsFacilities.Web.Migrations
                     b.Property<int>("StaffAccountId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("StaffAccountId", "Date")
@@ -327,6 +330,9 @@ namespace SportsFacilities.Web.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccessInstructions")
+                        .HasColumnType("text");
 
                     b.Property<int?>("Capacity")
                         .HasColumnType("integer");

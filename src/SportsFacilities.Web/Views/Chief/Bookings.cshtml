@@ -1,0 +1,72 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using SportsFacilities.Web.Data.Entities
+@model List<Booking>
+@{
+    Layout = "_AdminLayout";
+    string? selectedStatus = ViewBag.SelectedStatus;
+    var statusOptions = Enum.GetValues<BookingStatus>().Select(s => new SelectListItem(s.ToString(), s.ToString())).ToList();
+    var latestPaymentByBookingId = (Dictionary<int, Payment>)ViewBag.LatestPaymentByBookingId;
+}
+
+<div class="app-page-header">
+    <h1>Bookings</h1>
+    <p class="app-page-sub">Bookings against your facility's listings.</p>
+</div>
+
+<form method="get" asp-action="Bookings" class="app-field mb-4" style="max-width: 260px;">
+    <label for="status" class="app-label">Status</label>
+    <select id="status" name="status" class="app-select" onchange="this.form.submit()">
+        <option value="">All</option>
+        @foreach (var option in statusOptions)
+        {
+            <option value="@option.Value" selected="@(option.Value == selectedStatus)">@option.Text</option>
+        }
+    </select>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="app-empty">No bookings match.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Listing</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Booking Status</th>
+                    <th scope="col">Payment Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model)
+                {
+                    var payment = latestPaymentByBookingId.GetValueOrDefault(booking.Id);
+                    <tr>
+                        <td>@booking.Date.ToString("MMM d, yyyy")</td>
+                        <td>@booking.StartTime.ToString("h:mm tt")</td>
+                        <td>@booking.Listing?.Name</td>
+                        <td>@booking.User?.FullName</td>
+                        <td>PKR @booking.Price.ToString("0.##")</td>
+                        <td><sf-status-badge status="@booking.Status.ToString()" /></td>
+                        <td>
+                            @if (payment is null)
+                            {
+                                @:—
+                            }
+                            else
+                            {
+                                <sf-status-badge status="@payment.Status.ToString()" />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

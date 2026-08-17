@@ -92,9 +92,22 @@ public class BookingService(ApplicationDbContext db)
             .FromSqlInterpolated($"SELECT * FROM \"Listings\" WHERE \"Id\" = {listingId} FOR UPDATE")
             .AsNoTracking()
             .FirstOrDefaultAsync();
-        if (listing is null)
+        if (listing is null || !listing.IsActive)
         {
             return new BookingResult(false, "Listing not found.", null);
+        }
+
+        // Authoritative check, not just the display-layer filtering BookingsController.Create
+        // and Facilities/Details already do — this is the one place every booking path
+        // (customer self-service, Staff offline) actually goes through, so an inactive
+        // facility has to be enforced here to really mean "not bookable."
+        var facilityIsActive = await db.Facilities
+            .Where(f => f.Id == listing.FacilityId)
+            .Select(f => f.IsActive)
+            .FirstOrDefaultAsync();
+        if (!facilityIsActive)
+        {
+            return new BookingResult(false, "This facility isn't currently accepting bookings.", null);
         }
 
         var price = await db.Pricings

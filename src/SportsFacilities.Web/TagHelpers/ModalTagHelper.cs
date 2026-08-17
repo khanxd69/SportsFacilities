@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace SportsFacilities.Web.TagHelpers;
@@ -7,11 +10,19 @@ namespace SportsFacilities.Web.TagHelpers;
 //           form-action="/Chief/Applications/Reject">
 //   Body content (e.g. a reason textarea) goes here.
 // </sf-modal>
-// Renders both the trigger button and the Bootstrap modal markup. When form-action is set,
-// the whole modal is wrapped in a <form> so Confirm submits it; otherwise Confirm is a plain
-// button left for page-specific JavaScript to hook into later.
+// Renders both the trigger button and the Bootstrap modal markup. The modal's structural
+// classes (.modal/.modal-dialog/.modal-content/...) are Bootstrap's own — they drive
+// bootstrap.Modal's JS and base positioning CSS, so they're never swapped out. Only the
+// trigger/confirm/cancel *buttons* pick up the app-shell's Ops Console styling
+// (Dev-Docs/design-system-v2.md) when ViewData["AppShell"] is set.
+//
+// FormAction builds a plain HTML <form> (not Razor's <form> tag helper, since this is a raw
+// string), so — unlike asp-action forms — it never got an anti-forgery token automatically.
+// That went unnoticed until SoSportsController.ToggleFacilityActive became the first
+// [ValidateAntiForgeryToken] action actually driven through sf-modal's form-action, and it
+// 400'd. Fixed by minting the token here via IAntiforgery, same as the framework's own helper.
 [HtmlTargetElement("sf-modal")]
-public class ModalTagHelper : TagHelper
+public class ModalTagHelper(IAntiforgery antiforgery) : TagHelper
 {
     public string Id { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
@@ -22,16 +33,21 @@ public class ModalTagHelper : TagHelper
     public string CancelText { get; set; } = "Cancel";
     public string? FormAction { get; set; }
 
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext ViewContext { get; set; } = default!;
+
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var childContent = await output.GetChildContentAsync();
+        var isAppShell = ViewContext?.ViewData["AppShell"] is true;
 
         output.TagName = null;
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        var confirmButton = FormAction is null
-            ? $"""<button type="button" class="btn btn-{Encode(ConfirmVariant)}">{Encode(ConfirmText)}</button>"""
-            : $"""<button type="submit" class="btn btn-{Encode(ConfirmVariant)}">{Encode(ConfirmText)}</button>""";
+        var confirmButton = $"""<button type="{(FormAction is null ? "button" : "submit")}" class="{ButtonClass(ConfirmVariant, isAppShell)}">{Encode(ConfirmText)}</button>""";
+        var cancelButton = $"""<button type="button" class="{ButtonClass("secondary", isAppShell)}" data-bs-dismiss="modal">{Encode(CancelText)}</button>""";
+        var triggerButton = $"""<button type="button" class="{ButtonClass(TriggerVariant, isAppShell)}" data-bs-toggle="modal" data-bs-target="#{Id}">{Encode(TriggerText)}</button>""";
 
         var modalInner = $"""
             <div class="modal-header">
@@ -42,19 +58,17 @@ public class ModalTagHelper : TagHelper
               {childContent.GetContent()}
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{Encode(CancelText)}</button>
+              {cancelButton}
               {confirmButton}
             </div>
             """;
 
         var modalContent = FormAction is null
             ? modalInner
-            : $"""<form method="post" action="{Encode(FormAction)}">{modalInner}</form>""";
+            : $"""<form method="post" action="{Encode(FormAction)}">{AntiForgeryTokenInput()}{modalInner}</form>""";
 
         var html = $"""
-            <button type="button" class="btn btn-{Encode(TriggerVariant)}" data-bs-toggle="modal" data-bs-target="#{Id}">
-              {Encode(TriggerText)}
-            </button>
+            {triggerButton}
             <div class="modal fade" id="{Id}" tabindex="-1" aria-labelledby="{Id}Label" aria-hidden="true">
               <div class="modal-dialog">
                 <div class="modal-content">
@@ -65,6 +79,15 @@ public class ModalTagHelper : TagHelper
             """;
 
         output.Content.SetHtmlContent(html);
+    }
+
+    private static string ButtonClass(string variant, bool isAppShell) =>
+        isAppShell ? $"app-btn {ButtonTagHelper.AppVariantClass(variant)}" : $"btn btn-{variant}";
+
+    private string AntiForgeryTokenInput()
+    {
+        var tokens = antiforgery.GetAndStoreTokens(ViewContext.HttpContext);
+        return $"""<input type="hidden" name="{tokens.FormFieldName}" value="{Encode(tokens.RequestToken!)}" />""";
     }
 
     private static string Encode(string value) => System.Net.WebUtility.HtmlEncode(value);

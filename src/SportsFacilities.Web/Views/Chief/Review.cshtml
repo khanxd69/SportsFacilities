@@ -3,20 +3,22 @@
     Layout = "_AdminLayout";
 }
 
-<a asp-action="Applications" class="d-inline-block mb-3">&larr; Applications</a>
+<a asp-action="Applications" class="app-back-link">&larr; Applications</a>
 
-<h1 class="mb-1">@Model.User?.FullName</h1>
-<p class="text-body-secondary mb-4">
-    @Model.Plan?.Name &middot; Submitted @Model.SubmittedAt.ToLocalTime().ToString("MMM d, yyyy")
-    &middot; <sf-status-badge status="@Model.Status.ToString()" />
-</p>
+<div class="app-page-header">
+    <h1>@Model.User?.FullName</h1>
+    <p class="app-page-sub">
+        @Model.Plan?.Name &middot; Submitted @Model.SubmittedAt.ToLocalTime().ToString("MMM d, yyyy")
+        &middot; <sf-status-badge status="@Model.Status.ToString()" />
+    </p>
+</div>
 
 @if (TempData["ReviewError"] is string error)
 {
-    <div class="alert alert-danger">@error</div>
+    <div class="app-alert app-alert-danger">@error</div>
 }
 
-<h2 class="h5 mt-4 mb-3">Documents</h2>
+<h2 class="app-section-label">Documents</h2>
 <div class="table-responsive mb-4">
     <table class="table table-hover align-middle">
         <thead>
@@ -52,25 +54,21 @@
 
 @if (Model.Status == SportsFacilities.Web.Constants.MembershipApplicationStatus.Submitted)
 {
-    <div class="row g-3">
-        <div class="col-md-6">
-            <sf-card title="Approve">
-                <p class="text-body-secondary small">Requires all documents verified. Creates the membership as Pending — it activates once the member completes payment (simulated gateway).</p>
-                <form method="post" asp-action="Approve" asp-route-id="@Model.Id">
-                    <sf-button type="submit" variant="success">Approve &amp; Activate</sf-button>
-                </form>
-            </sf-card>
-        </div>
-        <div class="col-md-6">
-            <sf-card title="Reject">
-                <form method="post" asp-action="Reject" asp-route-id="@Model.Id">
-                    <div class="mb-2">
-                        <label class="form-label" for="reason">Reason (shown to applicant)</label>
-                        <textarea class="form-control" id="reason" name="reason" rows="2" required></textarea>
-                    </div>
-                    <sf-button type="submit" variant="danger">Reject</sf-button>
-                </form>
-            </sf-card>
-        </div>
+    <div class="app-grid app-grid-even-2">
+        <sf-card title="Approve">
+            <p class="app-card-body">Requires all documents verified. Creates the membership as Pending — it activates once the member completes payment (simulated gateway).</p>
+            <form method="post" asp-action="Approve" asp-route-id="@Model.Id">
+                <sf-button type="submit" variant="success">Approve &amp; Activate</sf-button>
+            </form>
+        </sf-card>
+        <sf-card title="Reject">
+            <form method="post" asp-action="Reject" asp-route-id="@Model.Id">
+                <div class="app-field">
+                    <label class="app-label" for="reason">Reason (shown to applicant)</label>
+                    <textarea class="app-input" id="reason" name="reason" rows="2" required></textarea>
+                </div>
+                <sf-button type="submit" variant="danger">Reject</sf-button>
+            </form>
+        </sf-card>
     </div>
 }

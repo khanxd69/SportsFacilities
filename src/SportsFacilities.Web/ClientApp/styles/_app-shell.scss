@@ -1,0 +1,769 @@
+// ---------------------------------------------------------------------------
+// Navy/glassy design system for everything behind login (customer
+// dashboard/bookings/memberships, Chief/S-O-Sports/Staff consoles).
+//
+// Reskinned from the earlier teal "Ops Console" system to match the public
+// brand's navy/gold identity across the whole app, per explicit request.
+// The architecture is unchanged on purpose (same class names, same
+// dual-mode Tag Helpers via ViewData["AppShell"]/Filters/AppShellAttribute.cs,
+// same layout/sidebar files, same responsive breakpoint) — only the tokens
+// and surface treatment changed, from opaque light-on-dark-sidebar to glass
+// navy-on-navy throughout.
+//
+// Deliberately additive: nothing here touches the Bootstrap variables above
+// (site.scss) or the .site-header/.site-footer rules the landing page uses.
+// Everything is scoped under .app-shell, applied only by _AdminLayout.cshtml
+// and _CustomerLayout.cshtml, so the landing page/public chrome can never
+// pick any of this up.
+// ---------------------------------------------------------------------------
+
+.app-shell {
+  --app-bg: radial-gradient(ellipse 1200px 800px at 15% -10%, #142b56 0%, transparent 60%),
+            linear-gradient(160deg, #050b1a 0%, #0a1730 45%, #081226 100%);
+  --app-bg-solid: #081226;
+  --app-surface: rgba(255, 255, 255, 0.045);
+  --app-surface-sunken: rgba(255, 255, 255, 0.025);
+  --app-ink: #eef2fb;
+  --app-muted: #9aabd1;
+  --app-line: rgba(255, 255, 255, 0.12);
+  --app-accent: #c7a34e;
+  --app-accent-hover: #d8b869;
+  --app-accent-soft: rgba(199, 163, 78, 0.16);
+  --app-accent-ink: #0d2454;
+  --app-logout: #e6c94a;
+  --app-logout-hover: #f0d766;
+  --app-sidebar: rgba(3, 8, 20, 0.6);
+  --app-sidebar-line: rgba(255, 255, 255, 0.08);
+  --app-sidebar-ink: #c9d4ec;
+  --app-sidebar-ink-dim: #64749e;
+  --app-success: #3ddc91;
+  --app-success-bg: rgba(61, 220, 145, 0.14);
+  --app-warning: #f2c14e;
+  --app-warning-bg: rgba(242, 193, 78, 0.14);
+  --app-danger: #ff7a7a;
+  --app-danger-bg: rgba(255, 122, 122, 0.14);
+  --app-info: #6db4ff;
+  --app-info-bg: rgba(109, 180, 255, 0.14);
+  --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.35);
+  --app-radius: 12px;
+  --app-radius-sm: 8px;
+  --app-blur: blur(16px);
+
+  background: var(--app-bg-solid);
+  background-image: var(--app-bg);
+  background-attachment: fixed;
+  color: var(--app-ink);
+  min-height: 100vh;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.app-shell h1, .app-shell h2, .app-shell h3, .app-shell h4 {
+  font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--app-ink);
+}
+
+// ---------------------------------------------------------------------------
+// Shell layout: topbar + sidebar + content
+// ---------------------------------------------------------------------------
+.app-body {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  width: 236px;
+  flex-shrink: 0;
+  background: var(--app-sidebar);
+  backdrop-filter: var(--app-blur);
+  -webkit-backdrop-filter: var(--app-blur);
+  border-right: 1px solid var(--app-sidebar-line);
+  color: var(--app-sidebar-ink);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 20px;
+  color: #fff;
+  font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+}
+.app-sidebar-brand .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--app-accent);
+  flex-shrink: 0;
+}
+
+.app-sidebar-section {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-sidebar-ink-dim);
+  font-weight: 600;
+  padding: 16px 10px 6px;
+}
+.app-sidebar-section:first-of-type {
+  padding-top: 4px;
+}
+
+.app-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--app-radius-sm);
+  color: var(--app-sidebar-ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  position: relative;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.app-nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.app-nav-item .app-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+.app-nav-item.is-active {
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+  font-weight: 600;
+}
+.app-nav-item.is-active:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+.app-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background: var(--app-accent);
+  border-radius: 2px;
+}
+.app-nav-item.is-planned {
+  color: var(--app-sidebar-ink-dim);
+  cursor: default;
+}
+.app-nav-item.is-planned:hover {
+  background: transparent;
+  color: var(--app-sidebar-ink-dim);
+}
+.app-nav-tag {
+  margin-left: auto;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--app-surface);
+  backdrop-filter: var(--app-blur);
+  -webkit-backdrop-filter: var(--app-blur);
+  border-bottom: 1px solid var(--app-line);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.app-topbar-role {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+  font-weight: 600;
+}
+.app-topbar-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+.app-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.app-topbar-logout .btn,
+.app-topbar-logout .app-btn {
+  margin: 0;
+}
+
+.app-content {
+  padding: 28px 32px 64px;
+  max-width: 1180px;
+  width: 100%;
+}
+
+.app-page-header {
+  margin-bottom: 24px;
+}
+.app-page-header h1 {
+  font-size: 26px;
+  margin: 0 0 4px;
+}
+.app-page-sub {
+  color: var(--app-muted);
+  font-size: 13.5px;
+  margin: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Grid helpers — replace the generic equal-width row-cols-md-2 pattern with
+// an asymmetric option pages can opt into.
+// ---------------------------------------------------------------------------
+.app-grid {
+  display: grid;
+  gap: 16px;
+}
+.app-grid-primary {
+  grid-template-columns: 1.5fr 1fr;
+}
+.app-grid-even-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.app-grid-even-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.app-grid-stats {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.app-grid-stats .app-card {
+  padding: 16px 18px;
+  gap: 6px;
+}
+.app-grid-stats .app-stat {
+  font-size: 26px;
+}
+@media (max-width: 900px) {
+  .app-grid-primary, .app-grid-even-2, .app-grid-even-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cards — glass panels: translucent fill, blur, soft border, deep shadow.
+// ---------------------------------------------------------------------------
+.app-card {
+  background: var(--app-surface);
+  backdrop-filter: var(--app-blur);
+  -webkit-backdrop-filter: var(--app-blur);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--app-shadow);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+.app-card:hover {
+  border-color: rgba(199, 163, 78, 0.35);
+}
+.app-card-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-muted);
+  font-weight: 600;
+}
+.app-card-title {
+  font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--app-ink);
+}
+.app-card-subtitle {
+  color: var(--app-muted);
+  font-size: 12.5px;
+  margin: -8px 0 0;
+}
+.app-card-body {
+  font-size: 13.5px;
+  color: var(--app-ink);
+}
+.app-card-body p:last-child {
+  margin-bottom: 0;
+}
+
+.app-stat {
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--app-ink);
+}
+.app-stat-note {
+  font-size: 12px;
+  color: var(--app-muted);
+  margin-top: -8px;
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--app-radius-sm);
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+.app-btn:active {
+  transform: translateY(1px);
+}
+.app-btn:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+.app-btn-sm { padding: 5px 11px; font-size: 12px; }
+.app-btn-lg { padding: 11px 20px; font-size: 14.5px; }
+
+.app-btn-primary {
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+  color: var(--app-accent-ink);
+}
+.app-btn-primary:hover { background: var(--app-accent-hover); border-color: var(--app-accent-hover); color: var(--app-accent-ink); }
+
+.app-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--app-line);
+  color: var(--app-ink);
+}
+.app-btn-secondary:hover { background: rgba(255, 255, 255, 0.09); color: var(--app-ink); }
+
+.app-btn-ghost {
+  background: transparent;
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+}
+.app-btn-ghost:hover { background: var(--app-accent-soft); color: var(--app-accent); }
+
+.app-btn-danger {
+  background: var(--app-danger);
+  border-color: var(--app-danger);
+  color: #2a0a0a;
+}
+.app-btn-danger:hover { background: lighten(#ff7a7a, 6%); border-color: lighten(#ff7a7a, 6%); }
+
+.app-btn-success {
+  background: var(--app-success);
+  border-color: var(--app-success);
+  color: #06301c;
+}
+.app-btn-success:hover { background: lighten(#3ddc91, 6%); border-color: lighten(#3ddc91, 6%); }
+
+// Distinct yellow accent, reserved for Logout — deliberately not the brand gold, per spec.
+.app-btn-logout {
+  background: var(--app-logout);
+  border-color: var(--app-logout);
+  color: #2b2205;
+}
+.app-btn-logout:hover { background: var(--app-logout-hover); border-color: var(--app-logout-hover); }
+
+.app-btn[disabled], .app-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+// ---------------------------------------------------------------------------
+// Status chips — soft-fill, replaces hard Bootstrap pill badges. Same
+// semantic vocabulary as StatusBadgeTagHelper, new visual treatment only.
+// ---------------------------------------------------------------------------
+.app-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 6px;
+  width: fit-content;
+  line-height: 1.6;
+}
+.app-chip-success { background: var(--app-success-bg); color: var(--app-success); }
+.app-chip-warning { background: var(--app-warning-bg); color: var(--app-warning); }
+.app-chip-danger { background: var(--app-danger-bg); color: var(--app-danger); }
+.app-chip-info { background: var(--app-info-bg); color: var(--app-info); }
+.app-chip-neutral { background: rgba(255, 255, 255, 0.08); color: var(--app-muted); }
+.app-chip-accent { background: var(--app-accent-soft); color: var(--app-accent); }
+
+// ---------------------------------------------------------------------------
+// Form fields — label-above pattern (not Bootstrap floating labels), glass
+// inputs on the navy surface.
+// ---------------------------------------------------------------------------
+.app-field {
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.app-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-label .app-required {
+  color: var(--app-danger);
+  margin-left: 2px;
+}
+.app-input, .app-select {
+  font-family: inherit;
+  font-size: 13.5px;
+  padding: 9px 12px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--app-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--app-ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.app-select option {
+  background: #0a1730;
+  color: var(--app-ink);
+}
+.app-input::placeholder {
+  color: var(--app-sidebar-ink-dim);
+}
+.app-input:focus, .app-select:focus {
+  outline: none;
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-accent-soft);
+}
+.app-input.is-invalid, .app-select.is-invalid {
+  border-color: var(--app-danger);
+}
+.app-help {
+  font-size: 12px;
+  color: var(--app-muted);
+}
+.app-error {
+  font-size: 12px;
+  color: var(--app-danger);
+}
+
+// Password visibility toggle (app-shell context) — TagHelpers/InputTagHelper.cs wraps
+// password-type app-inputs in this container since .app-field is a plain flex column, not
+// already positioned the way Bootstrap's .form-floating is.
+.password-field-wrap {
+  position: relative;
+}
+.password-field-wrap .has-password-toggle {
+  padding-right: 42px;
+}
+.password-field-wrap .password-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.password-field-wrap .password-toggle-btn:hover {
+  color: var(--app-ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+.password-field-wrap .password-toggle-btn:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 1px;
+}
+.password-field-wrap .password-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.password-field-wrap .password-toggle-btn .icon-eye-off {
+  display: none;
+}
+.password-field-wrap .password-toggle-btn.is-visible .icon-eye {
+  display: none;
+}
+.password-field-wrap .password-toggle-btn.is-visible .icon-eye-off {
+  display: block;
+}
+
+// ---------------------------------------------------------------------------
+// Modal — Bootstrap's .modal/.modal-dialog/.modal-content structural classes
+// are left completely alone (bootstrap.Modal JS + its own base CSS need
+// them); appearance is glassified/darkened here, and the default dark close-
+// icon SVG (meant for light modals) is inverted so it's visible on navy.
+// ---------------------------------------------------------------------------
+.app-shell .modal-content {
+  background: #0c1830;
+  backdrop-filter: var(--app-blur);
+  -webkit-backdrop-filter: var(--app-blur);
+  border: 1px solid var(--app-line);
+  color: var(--app-ink);
+}
+.app-shell .modal-header,
+.app-shell .modal-footer {
+  border-color: var(--app-line);
+}
+.app-shell .modal-title {
+  font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  color: var(--app-ink);
+}
+.app-shell .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+// ---------------------------------------------------------------------------
+// Tables — restyle the shared _Table.cshtml partial's Bootstrap table
+// classes in place, no markup changes needed.
+// ---------------------------------------------------------------------------
+.app-shell .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--app-ink);
+  font-size: 13.5px;
+}
+.app-shell .table > thead > tr > th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--app-muted);
+  font-weight: 600;
+  border-bottom-color: var(--app-line);
+}
+.app-shell .table > tbody > tr > td {
+  border-color: var(--app-line);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .table-hover > tbody > tr:hover > * {
+  --bs-table-accent-bg: rgba(255, 255, 255, 0.05);
+  color: var(--app-ink);
+}
+
+// ---------------------------------------------------------------------------
+// Empty states
+// ---------------------------------------------------------------------------
+.app-empty {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.app-muted {
+  color: var(--app-muted);
+}
+
+// ---------------------------------------------------------------------------
+// Alerts — inline status messages (form errors, confirmations), replaces
+// Bootstrap's .alert.
+// ---------------------------------------------------------------------------
+.app-alert {
+  padding: 12px 16px;
+  border-radius: var(--app-radius-sm);
+  font-size: 13px;
+  margin-bottom: 18px;
+  border: 1px solid transparent;
+}
+.app-alert-success { background: var(--app-success-bg); color: var(--app-success); border-color: rgba(61, 220, 145, 0.3); }
+.app-alert-danger { background: var(--app-danger-bg); color: var(--app-danger); border-color: rgba(255, 122, 122, 0.3); }
+.app-alert-warning { background: var(--app-warning-bg); color: var(--app-warning); border-color: rgba(242, 193, 78, 0.3); }
+
+// ---------------------------------------------------------------------------
+// Tabs — facility switcher (SoSports/Chief Attendance). Plain links styled as
+// a pill row, not Bootstrap's .nav-tabs (no JS tab-panel switching needed —
+// each tab is just a full navigation to a new query string).
+// ---------------------------------------------------------------------------
+.app-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--app-line);
+  padding-bottom: 12px;
+}
+.app-tab {
+  padding: 7px 14px;
+  border-radius: var(--app-radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-muted);
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.app-tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--app-ink);
+}
+.app-tab.is-active {
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+
+// ---------------------------------------------------------------------------
+// Detail list — label/value rows, replaces Bootstrap's <dl class="row">
+// pattern used on confirmation/summary/profile pages.
+// ---------------------------------------------------------------------------
+.app-detail-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 20px;
+}
+.app-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--app-line);
+  font-size: 13.5px;
+}
+.app-detail-row:last-child { border-bottom: none; }
+.app-detail-label { color: var(--app-muted); }
+.app-detail-value { color: var(--app-ink); font-weight: 600; text-align: right; }
+
+// ---------------------------------------------------------------------------
+// Misc layout helpers
+// ---------------------------------------------------------------------------
+.app-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--app-muted);
+  text-decoration: none;
+  margin-bottom: 16px;
+}
+.app-back-link:hover { color: var(--app-accent); }
+
+.app-form-narrow { max-width: 460px; }
+.app-panel-narrow { max-width: 460px; margin: 0 auto; }
+
+input[type="file"].app-input { padding: 7px 10px; }
+
+.app-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+}
+.app-checkbox-row input[type="checkbox"] {
+  accent-color: var(--app-accent);
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.app-section-label {
+  font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--app-ink);
+  margin: 28px 0 12px;
+}
+
+// ---------------------------------------------------------------------------
+// Responsive — below this width the fixed 236px sidebar leaves no usable
+// room for content, so it collapses into a horizontal scrollable strip
+// above the page instead of sitting beside it.
+// ---------------------------------------------------------------------------
+@media (max-width: 860px) {
+  .app-body {
+    flex-direction: column;
+  }
+  .app-sidebar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    padding: 8px 12px;
+    gap: 2px;
+  }
+  .app-sidebar-brand,
+  .app-sidebar-section {
+    display: none;
+  }
+  .app-nav-item {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .app-nav-item.is-active::before {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: -2px;
+    width: auto;
+    height: 2px;
+  }
+  .app-nav-item.is-planned .app-nav-tag {
+    display: none;
+  }
+  .app-content {
+    padding: 18px 16px 40px;
+  }
+  .app-topbar {
+    padding: 12px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-card, .app-btn, .app-nav-item, .app-input, .app-select {
+    transition: none;
+  }
+}

@@ -1,19 +1,40 @@
+@using SportsFacilities.Web.Constants
 @model List<SportsFacilities.Web.Data.Entities.User>
 @{
     Layout = "_AdminLayout";
     string? query = ViewBag.Query;
+    CustomerCategory? category = ViewBag.Category;
+    DateOnly? joinedFrom = ViewBag.JoinedFrom;
+    DateOnly? joinedTo = ViewBag.JoinedTo;
+    var categoryOptions = new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+    {
+        new() { Value = "", Text = "All categories" },
+        new() { Value = nameof(CustomerCategory.CpoSailor), Text = CustomerCategory.CpoSailor.DisplayName() },
+        new() { Value = nameof(CustomerCategory.Officer), Text = CustomerCategory.Officer.DisplayName() },
+        new() { Value = nameof(CustomerCategory.Civilian), Text = CustomerCategory.Civilian.DisplayName() },
+    };
 }
 
-<h1 class="mb-4">Members</h1>
+<div class="app-page-header">
+    <h1>Members</h1>
+</div>
 
-<form method="get" asp-action="Members" class="row row-cols-lg-auto g-2 align-items-end mb-4">
-    <div class="col-12">
-        <label for="query" class="form-label">Name or Email</label>
-        <input type="text" id="query" name="query" class="form-control" value="@query" />
+<form method="get" asp-action="Members" class="d-flex gap-2 align-items-end mb-4" style="flex-wrap: wrap;">
+    <div class="app-field mb-0" style="min-width: 260px;">
+        <label for="query" class="app-label">Name or Email</label>
+        <input type="text" id="query" name="query" class="app-input" value="@query" />
     </div>
-    <div class="col-12">
-        <sf-button type="submit" variant="secondary">Search</sf-button>
+    <sf-select name="category" label="Category" options="categoryOptions" selected-value="@category?.ToString()" />
+    <div class="app-field mb-0">
+        <label for="joinedFrom" class="app-label">Joined From</label>
+        <input type="date" id="joinedFrom" name="joinedFrom" class="app-input" value="@joinedFrom?.ToString("yyyy-MM-dd")" />
     </div>
+    <div class="app-field mb-0">
+        <label for="joinedTo" class="app-label">Joined To</label>
+        <input type="date" id="joinedTo" name="joinedTo" class="app-input" value="@joinedTo?.ToString("yyyy-MM-dd")" />
+    </div>
+    <sf-button type="submit" variant="secondary">Search</sf-button>
+    <sf-button variant="outline-secondary" href="@Url.Action("Members")">Reset Filters</sf-button>
 </form>
 
 <div class="table-responsive">

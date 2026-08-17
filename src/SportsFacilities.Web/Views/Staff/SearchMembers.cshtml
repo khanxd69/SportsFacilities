@@ -5,23 +5,23 @@
     string? query = ViewBag.Query;
 }
 
-<h1 class="mb-4">Search Members</h1>
+<div class="app-page-header">
+    <h1>Search Members</h1>
+</div>
 
-<form method="get" asp-action="SearchMembers" class="row row-cols-lg-auto g-2 align-items-end mb-4">
-    <div class="col-12">
-        <label for="query" class="form-label">Name or Email</label>
-        <input type="text" id="query" name="query" class="form-control" value="@query" />
+<form method="get" asp-action="SearchMembers" class="d-flex gap-2 align-items-end mb-4" style="flex-wrap: wrap;">
+    <div class="app-field mb-0" style="min-width: 260px;">
+        <label for="query" class="app-label">Name or Email</label>
+        <input type="text" id="query" name="query" class="app-input" value="@query" />
     </div>
-    <div class="col-12">
-        <sf-button type="submit" variant="primary">Search</sf-button>
-    </div>
+    <sf-button type="submit" variant="primary">Search</sf-button>
 </form>
 
 @if (!string.IsNullOrWhiteSpace(query))
 {
     @if (Model.Count == 0)
     {
-        <p class="text-body-secondary fst-italic">No matching members.</p>
+        <div class="app-empty">No matching members.</div>
     }
     else
     {

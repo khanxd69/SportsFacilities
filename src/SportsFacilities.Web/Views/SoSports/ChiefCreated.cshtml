@@ -4,7 +4,9 @@
     string? devPassword = ViewBag.DevPassword;
 }
 
-<h1 class="mb-3">Chief Created</h1>
+<div class="app-page-header">
+    <h1>Chief Created</h1>
+</div>
 <p>
     <strong>@ViewBag.Email</strong> has been made Chief of <strong>@ViewBag.FacilityName</strong>.
     Credentials have been emailed.
@@ -12,7 +14,7 @@
 
 @if (!string.IsNullOrEmpty(devPassword))
 {
-    <div class="alert alert-warning">
+    <div class="app-alert app-alert-warning">
         <strong>Development only</strong> — temporary password: <code>@devPassword</code>
     </div>
 }

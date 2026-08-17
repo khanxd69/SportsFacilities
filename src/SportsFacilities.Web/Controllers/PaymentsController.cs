@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Services;
 
 namespace SportsFacilities.Web.Controllers;
@@ -13,6 +14,7 @@ namespace SportsFacilities.Web.Controllers;
 // Online Booking/Membership payment out of Pending; a real gateway would replace "Complete"
 // with a webhook handler instead of a user-clicked button.
 [Authorize(Policy = AuthPolicies.Customer)]
+[AppShell]
 public class PaymentsController(ApplicationDbContext db, PaymentGatewayService gateway, AuditService audit) : Controller
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

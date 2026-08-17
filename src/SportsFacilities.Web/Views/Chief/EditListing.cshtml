@@ -5,11 +5,13 @@
     var timeSlots = (List<SportsFacilities.Web.Data.Entities.ListingTimeSlot>)ViewBag.TimeSlots;
 }
 
-<a asp-action="Listings" class="d-inline-block mb-3">&larr; Listings</a>
+<a asp-action="Listings" class="app-back-link">&larr; Listings</a>
 
-<h1 class="mb-4">Edit — @Model.ListingName</h1>
+<div class="app-page-header">
+    <h1>Edit — @Model.ListingName</h1>
+</div>
 
-<div class="col-lg-6">
+<div class="app-form-narrow">
     <form asp-action="EditListing" method="post">
         <input type="hidden" asp-for="ListingId" />
 
@@ -17,12 +19,12 @@
                   value="@Model.Capacity?.ToString()"
                   error-message="@ViewData.ModelState[nameof(Model.Capacity)]?.Errors.FirstOrDefault()?.ErrorMessage" />
 
-        <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" name="IsActive" id="IsActive" value="true" checked="@Model.IsActive" />
-            <label class="form-check-label" for="IsActive">Active (bookable)</label>
+        <div class="app-checkbox-row">
+            <input type="checkbox" name="IsActive" id="IsActive" value="true" checked="@Model.IsActive" />
+            <label for="IsActive">Active (bookable)</label>
         </div>
 
-        <h2 class="h6 mt-4">Pricing per hourly slot</h2>
+        <h2 class="app-section-label">Pricing per hourly slot</h2>
         <sf-input name="CpoSailorPrice" label="@($"{CustomerCategory.CpoSailor.DisplayName()} Price (PKR)")" type="number" value="@Model.CpoSailorPrice.ToString()" required="true"
                   error-message="@ViewData.ModelState[nameof(Model.CpoSailorPrice)]?.Errors.FirstOrDefault()?.ErrorMessage" />
         <sf-input name="OfficerPrice" label="@($"{CustomerCategory.Officer.DisplayName()} Price (PKR)")" type="number" value="@Model.OfficerPrice.ToString()" required="true"
@@ -30,28 +32,35 @@
         <sf-input name="CivilianPrice" label="@($"{CustomerCategory.Civilian.DisplayName()} Price (PKR)")" type="number" value="@Model.CivilianPrice.ToString()" required="true"
                   error-message="@ViewData.ModelState[nameof(Model.CivilianPrice)]?.Errors.FirstOrDefault()?.ErrorMessage" />
 
-        <p class="text-body-secondary small">
+        <p class="app-help mb-3">
             Price changes only apply to new bookings — bookings already made keep their original price.
         </p>
+
+        <div class="app-field">
+            <label class="app-label" for="AccessInstructions">Access instructions (optional)</label>
+            <textarea class="app-input" id="AccessInstructions" name="AccessInstructions" rows="3"
+                      placeholder="Course access procedure, dress code, timings notes, etc.">@Model.AccessInstructions</textarea>
+            <span class="app-help">Shown to visitors on the public listing page — mainly useful for informational (non-bookable) listings like Golf's.</span>
+        </div>
 
         <sf-button type="submit" variant="primary">Save Changes</sf-button>
     </form>
 </div>
 
-<h2 class="h6 mt-4">Time slots</h2>
-<p class="text-body-secondary small">Deactivating a slot stops new bookings against it — existing bookings are unaffected.</p>
+<h2 class="app-section-label">Time slots</h2>
+<p class="app-help mb-3">Deactivating a slot stops new bookings against it — existing bookings are unaffected.</p>
 
-<div class="col-lg-6">
+<div class="app-form-narrow">
     @if (timeSlots.Count == 0)
     {
-        <p class="text-body-secondary fst-italic">No slots configured yet.</p>
+        <div class="app-empty">No slots configured yet.</div>
     }
     else
     {
-        <ul class="list-group mb-3">
+        <div class="app-detail-list">
             @foreach (var slot in timeSlots)
             {
-                <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div class="app-detail-row">
                     <span>
                         @slot.StartTime.ToString("h:mm tt") - @slot.EndTime.ToString("h:mm tt")
                         <sf-status-badge status="@(slot.IsActive ? "Active" : "Inactive")" />
@@ -63,23 +72,21 @@
                             @(slot.IsActive ? "Deactivate" : "Reactivate")
                         </sf-button>
                     </form>
-                </li>
+                </div>
             }
-        </ul>
+        </div>
     }
 
-    <form method="post" asp-action="AddTimeSlot" class="row row-cols-lg-auto g-2 align-items-end">
+    <form method="post" asp-action="AddTimeSlot" class="d-flex gap-2 align-items-end" style="flex-wrap: wrap;">
         <input type="hidden" name="listingId" value="@Model.ListingId" />
-        <div class="col-12">
-            <label for="start" class="form-label">Start</label>
-            <input type="time" id="start" name="start" class="form-control" required />
+        <div class="app-field mb-0">
+            <label for="start" class="app-label">Start</label>
+            <input type="time" id="start" name="start" class="app-input" required />
         </div>
-        <div class="col-12">
-            <label for="end" class="form-label">End</label>
-            <input type="time" id="end" name="end" class="form-control" required />
+        <div class="app-field mb-0">
+            <label for="end" class="app-label">End</label>
+            <input type="time" id="end" name="end" class="app-input" required />
         </div>
-        <div class="col-12">
-            <sf-button type="submit" variant="outline-primary">Add Slot</sf-button>
-        </div>
+        <sf-button type="submit" variant="outline-primary">Add Slot</sf-button>
     </form>
 </div>

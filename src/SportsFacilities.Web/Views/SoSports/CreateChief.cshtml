@@ -7,17 +7,19 @@
     var facilityOptions = availableFacilities.Select(f => new SelectListItem(f.Name, f.Id.ToString())).ToList();
 }
 
-<a asp-action="Chiefs" class="d-inline-block mb-3">&larr; Chiefs</a>
+<a asp-action="Chiefs" class="app-back-link">&larr; Chiefs</a>
 
-<h1 class="mb-4">Create Chief</h1>
+<div class="app-page-header">
+    <h1>Create Chief</h1>
+</div>
 
 @if (availableFacilities.Count == 0)
 {
-    <p class="text-body-secondary">Every facility already has a Chief assigned.</p>
+    <div class="app-empty">Every facility already has a Chief assigned.</div>
 }
 else
 {
-    <div class="col-lg-6">
+    <div class="app-form-narrow">
         <form asp-action="CreateChief" method="post">
             <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
                       error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
@@ -29,10 +31,10 @@ else
                        selected-value="@(Model.FacilityId == 0 ? null : Model.FacilityId.ToString())" required="true" />
             @if (ViewData.ModelState[nameof(Model.FacilityId)]?.Errors.FirstOrDefault()?.ErrorMessage is string facilityError)
             {
-                <div class="text-danger small mb-3">@facilityError</div>
+                <div class="app-error mb-3">@facilityError</div>
             }
 
-            <p class="text-body-secondary small">
+            <p class="app-help mb-3">
                 A temporary password will be generated and emailed — the Chief must change it on first login.
             </p>
 

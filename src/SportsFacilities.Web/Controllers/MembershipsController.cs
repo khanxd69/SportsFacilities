@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
 using SportsFacilities.Web.Data.Entities;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Models.Memberships;
 using SportsFacilities.Web.Services;
 
@@ -24,6 +25,7 @@ public class MembershipsController(ApplicationDbContext db, DocumentStorageServi
     {
         var user = await db.Users.FindAsync(CurrentUserId);
         var plans = await db.MembershipPlans.Where(p => p.IsActive).OrderBy(p => p.Type).ToListAsync();
+        var facilities = await db.Facilities.Where(f => f.IsActive).Include(f => f.Listings).ToListAsync();
 
         var applications = await db.MembershipApplications
             .Where(a => a.UserId == CurrentUserId)
@@ -52,7 +54,8 @@ public class MembershipsController(ApplicationDbContext db, DocumentStorageServi
                     .OrderByDescending(a => a.SubmittedAt)
                     .FirstOrDefault(),
                 ExistingMembership = membership,
-                LatestPayment = membership is not null ? latestPaymentByMembershipId.GetValueOrDefault(membership.Id) : null
+                LatestPayment = membership is not null ? latestPaymentByMembershipId.GetValueOrDefault(membership.Id) : null,
+                IncludedFacilities = facilities.Where(f => f.CoveredByMembership == plan.Type).OrderBy(f => f.Name).ToList()
             };
         }).ToList();
 
@@ -60,6 +63,7 @@ public class MembershipsController(ApplicationDbContext db, DocumentStorageServi
     }
 
     [HttpGet]
+    [AppShell]
     public async Task<IActionResult> Apply(int planId)
     {
         var (plan, error) = await ValidateEligibilityAsync(planId);
@@ -74,6 +78,7 @@ public class MembershipsController(ApplicationDbContext db, DocumentStorageServi
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [AppShell]
     public async Task<IActionResult> Apply(ApplyViewModel model)
     {
         var (plan, error) = await ValidateEligibilityAsync(model.PlanId);
@@ -121,6 +126,7 @@ public class MembershipsController(ApplicationDbContext db, DocumentStorageServi
         return RedirectToAction(nameof(MyApplications));
     }
 
+    [AppShell]
     public async Task<IActionResult> MyApplications()
     {
         var applications = await db.MembershipApplications

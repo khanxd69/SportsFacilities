@@ -4,46 +4,48 @@
     ViewData["Title"] = $"Apply — {Model.PlanName}";
 }
 
-<a asp-action="Index" class="d-inline-block mb-3">&larr; All Memberships</a>
+<a asp-action="Index" class="app-back-link">&larr; All Memberships</a>
 
-<h1 class="mb-4">Apply — @Model.PlanName</h1>
+<div class="app-page-header">
+    <h1>Apply — @Model.PlanName</h1>
+</div>
 
-<div class="col-lg-6">
+<div class="app-form-narrow">
     <form asp-action="Apply" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="PlanId" />
         <input type="hidden" asp-for="PlanName" />
 
-        <div class="mb-3">
-            <label class="form-label" for="CnicFile">CNIC Copy</label>
-            <input type="file" class="form-control @(ViewData.ModelState[nameof(Model.CnicFile)]?.Errors.Count > 0 ? "is-invalid" : "")"
+        <div class="app-field">
+            <label class="app-label" for="CnicFile">CNIC Copy</label>
+            <input type="file" class="app-input @(ViewData.ModelState[nameof(Model.CnicFile)]?.Errors.Count > 0 ? "is-invalid" : "")"
                    id="CnicFile" name="CnicFile" accept=".pdf,.jpg,.jpeg,.png" />
             @if (ViewData.ModelState[nameof(Model.CnicFile)]?.Errors.FirstOrDefault()?.ErrorMessage is string cnicError)
             {
-                <div class="invalid-feedback d-block">@cnicError</div>
+                <div class="app-error">@cnicError</div>
             }
         </div>
 
-        <div class="mb-3">
-            <label class="form-label" for="MedicalFile">Medical Documentation</label>
-            <input type="file" class="form-control @(ViewData.ModelState[nameof(Model.MedicalFile)]?.Errors.Count > 0 ? "is-invalid" : "")"
+        <div class="app-field">
+            <label class="app-label" for="MedicalFile">Medical Documentation</label>
+            <input type="file" class="app-input @(ViewData.ModelState[nameof(Model.MedicalFile)]?.Errors.Count > 0 ? "is-invalid" : "")"
                    id="MedicalFile" name="MedicalFile" accept=".pdf,.jpg,.jpeg,.png" />
             @if (ViewData.ModelState[nameof(Model.MedicalFile)]?.Errors.FirstOrDefault()?.ErrorMessage is string medError)
             {
-                <div class="invalid-feedback d-block">@medError</div>
+                <div class="app-error">@medError</div>
             }
         </div>
 
-        <div class="mb-3">
-            <label class="form-label" for="OtherFile">Other Documents (optional)</label>
-            <input type="file" class="form-control @(ViewData.ModelState[nameof(Model.OtherFile)]?.Errors.Count > 0 ? "is-invalid" : "")"
+        <div class="app-field">
+            <label class="app-label" for="OtherFile">Other Documents (optional)</label>
+            <input type="file" class="app-input @(ViewData.ModelState[nameof(Model.OtherFile)]?.Errors.Count > 0 ? "is-invalid" : "")"
                    id="OtherFile" name="OtherFile" accept=".pdf,.jpg,.jpeg,.png" />
             @if (ViewData.ModelState[nameof(Model.OtherFile)]?.Errors.FirstOrDefault()?.ErrorMessage is string otherError)
             {
-                <div class="invalid-feedback d-block">@otherError</div>
+                <div class="app-error">@otherError</div>
             }
         </div>
 
-        <p class="text-body-secondary small">PDF, JPG, or PNG, up to 5MB each.</p>
+        <p class="app-help mb-3">PDF, JPG, or PNG, up to 5MB each.</p>
 
         <sf-button type="submit" variant="primary">Submit Application</sf-button>
     </form>

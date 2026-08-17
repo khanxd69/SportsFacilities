@@ -1,15 +1,35 @@
+@using SportsFacilities.Web.Constants
 @{
+    Layout = "_AdminLayout";
+    ViewData["AdminRole"] = AdminRole.Chief;
     ViewData["Title"] = "Style Guide";
 }
 
-<h1>Design System — Style Guide</h1>
-<p class="text-body-secondary">Phase 2 reference: every shared component with sample data. Not a real feature page.</p>
+<div class="app-page-header">
+    <h1>Ops Console — Style Guide</h1>
+    <p class="app-page-sub">Every app-shell component with sample data (Dev-Docs/design-system-v2.md). Not a real feature page.</p>
+</div>
+
+<h2 class="mt-5">Dashboard pattern — asymmetric grid + stat card</h2>
+<div class="app-grid app-grid-primary">
+    <div class="app-card">
+        <div class="app-card-label">Pending Membership Applications</div>
+        <div class="app-stat">3</div>
+        <span class="app-chip app-chip-warning">Needs review</span>
+        <sf-button variant="primary" href="#">Review applications</sf-button>
+    </div>
+    <div class="app-card">
+        <div class="app-card-label">Listings</div>
+        <p class="app-card-body">Manage capacity, status, and pricing.</p>
+        <sf-button variant="outline-primary" href="#">Manage listings</sf-button>
+    </div>
+</div>
 
 <h2 class="mt-5">Buttons</h2>
 <div class="d-flex gap-2 flex-wrap">
     <sf-button variant="primary">Primary</sf-button>
     <sf-button variant="secondary">Secondary</sf-button>
-    <sf-button variant="outline-primary">Outline</sf-button>
+    <sf-button variant="outline-primary">Ghost</sf-button>
     <sf-button variant="danger">Danger</sf-button>
     <sf-button variant="success" size="sm">Small Success</sf-button>
     <sf-button variant="primary" size="lg">Large Primary</sf-button>
@@ -17,7 +37,7 @@
     <sf-button variant="primary" href="/StyleGuide">Link Styled as Button</sf-button>
 </div>
 
-<h2 class="mt-5">Status Badges</h2>
+<h2 class="mt-5">Status Chips</h2>
 <div class="d-flex gap-2 flex-wrap">
     <sf-status-badge status="Active" />
     <sf-status-badge status="Pending" />
@@ -67,8 +87,19 @@
 <h2 class="mt-5">Table</h2>
 <partial name="Components/_Table" model="ViewBag.SampleTable" />
 
+<h2 class="mt-5">Icons</h2>
+<div class="d-flex gap-3 flex-wrap" style="color: var(--app-muted);">
+    @foreach (var icon in new[] { "home", "dashboard", "building", "users", "clipboard", "badge", "calendar", "shield", "user-check", "clock", "bar-chart", "file-text", "user-circle", "user-plus", "list", "cash", "search" })
+    {
+        <div class="d-flex flex-column align-items-center gap-1" style="width:64px;">
+            <sf-icon name="@icon" />
+            <span style="font-size:10px;">@icon</span>
+        </div>
+    }
+</div>
+
 <h2 class="mt-5">Customer Sidebar</h2>
-<div style="max-width: 300px;">
+<div class="app-sidebar" style="width: 260px; border-radius: var(--app-radius); overflow: hidden;">
     <partial name="_CustomerSidebar" />
 </div>
 
@@ -76,14 +107,20 @@
 <div class="row row-cols-1 row-cols-md-3 g-3">
     <div class="col">
         <h6>@AdminRole.SoSports.DisplayName()</h6>
-        <partial name="_AdminSidebar" model="AdminRole.SoSports" />
+        <div class="app-sidebar" style="border-radius: var(--app-radius); overflow: hidden;">
+            <partial name="_AdminSidebar" model="AdminRole.SoSports" />
+        </div>
     </div>
     <div class="col">
         <h6>Chief</h6>
-        <partial name="_AdminSidebar" model="AdminRole.Chief" />
+        <div class="app-sidebar" style="border-radius: var(--app-radius); overflow: hidden;">
+            <partial name="_AdminSidebar" model="AdminRole.Chief" />
+        </div>
     </div>
     <div class="col">
         <h6>Staff</h6>
-        <partial name="_AdminSidebar" model="AdminRole.Staff" />
+        <div class="app-sidebar" style="border-radius: var(--app-radius); overflow: hidden;">
+            <partial name="_AdminSidebar" model="AdminRole.Staff" />
+        </div>
     </div>
 </div>

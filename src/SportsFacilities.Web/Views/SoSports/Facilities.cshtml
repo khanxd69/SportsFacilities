@@ -3,16 +3,44 @@
     Layout = "_AdminLayout";
 }
 
-<h1 class="mb-4">Facilities &amp; Listings</h1>
-<p class="text-body-secondary">System-wide, read-only. Listing capacity/pricing/timings are edited by each facility's Chief.</p>
+<div class="app-page-header">
+    <h1>Facilities &amp; Listings</h1>
+    <p class="app-page-sub">System-wide. Listing capacity/pricing/timings are edited by each facility's Chief — Active/Inactive is the one thing set here.</p>
+</div>
+
+@if (TempData["ReviewSuccess"] is string success)
+{
+    <div class="app-alert app-alert-success">@success</div>
+}
 
 @foreach (var facility in Model)
 {
-    <sf-card title="@facility.Name" subtitle="@(facility.ChiefAccount is null ? "No Chief assigned" : $"Chief: {facility.ChiefAccount.FullName}")">
+    <sf-card title="@facility.Name">
+        <p class="mb-2">
+            @(facility.ChiefAccount is null ? "No Chief assigned" : $"Chief: {facility.ChiefAccount.FullName}")
+            &middot; <sf-status-badge status="@(facility.IsActive ? "Active" : "Inactive")" />
+        </p>
         <p>@facility.Description</p>
+        <sf-modal id="@("toggle-facility-" + facility.Id)"
+                  title="@($"{(facility.IsActive ? "Deactivate" : "Activate")} {facility.Name}")"
+                  trigger-text="@(facility.IsActive ? "Deactivate" : "Activate")"
+                  trigger-variant="@(facility.IsActive ? "danger" : "success")"
+                  confirm-text="@(facility.IsActive ? "Deactivate" : "Activate")"
+                  confirm-variant="@(facility.IsActive ? "danger" : "success")"
+                  form-action="@Url.Action("ToggleFacilityActive")">
+            <input type="hidden" name="id" value="@facility.Id" />
+            @if (facility.IsActive)
+            {
+                <p>Deactivating <strong>@facility.Name</strong> hides it from public discovery and blocks new bookings against its listings. Existing bookings are unaffected. You can reactivate it any time.</p>
+            }
+            else
+            {
+                <p>Activating <strong>@facility.Name</strong> makes it visible again and allows new bookings.</p>
+            }
+        </sf-modal>
         @if (facility.Listings.Count == 0)
         {
-            <p class="text-body-secondary fst-italic mb-0">No listings.</p>
+            <div class="app-empty">No listings.</div>
         }
         else
         {

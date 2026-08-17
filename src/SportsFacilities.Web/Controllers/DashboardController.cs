@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Models.Dashboard;
 
 namespace SportsFacilities.Web.Controllers;
@@ -12,6 +13,7 @@ namespace SportsFacilities.Web.Controllers;
 // and "My Membership" now show real data since Phase 7 (Booking) and Phase 8 (Membership
 // application) are built.
 [Authorize(Policy = AuthPolicies.Customer)]
+[AppShell]
 public class DashboardController(ApplicationDbContext db) : Controller
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

@@ -4,12 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
 using SportsFacilities.Web.Data.Entities;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new RequirePasswordChangeFilter()));
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -21,6 +23,7 @@ builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<DocumentStorageService>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<PaymentGatewayService>();
+builder.Services.AddScoped<AttendanceService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

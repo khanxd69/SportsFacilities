@@ -13,4 +13,10 @@ public class Listing
     public required string Name { get; set; }
     public int? Capacity { get; set; }
     public bool IsActive { get; set; } = true;
+
+    // Free-text procedure/access notes for listings shown informationally rather than booked
+    // (Golf's course access procedure, dress code, etc.) — timings themselves already come
+    // from ListingTimeSlot, seeded for every listing including non-bookable ones; this is only
+    // for text a time-slot table can't express. Chief-editable, optional.
+    public string? AccessInstructions { get; set; }
 }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Data;
+using SportsFacilities.Web.Data.Entities;
 
 namespace SportsFacilities.Web.Controllers;
 
@@ -28,6 +29,19 @@ public class FacilitiesController(ApplicationDbContext db) : Controller
         {
             return NotFound();
         }
+
+        // Non-bookable listings (Golf) show real timings read-only instead of a Book Now
+        // button — same ListingTimeSlot data every listing already has, just never surfaced
+        // where booking isn't offered.
+        var listingIds = facility.Listings.Select(l => l.Id).ToList();
+        var timeSlots = await db.ListingTimeSlots
+            .Where(t => listingIds.Contains(t.ListingId) && t.IsActive)
+            .OrderBy(t => t.StartTime)
+            .ToListAsync();
+        ViewBag.TimeSlotsByListingId = timeSlots
+            .GroupBy(t => t.ListingId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
         return View(facility);
     }
 }

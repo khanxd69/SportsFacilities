@@ -8,7 +8,8 @@
     "build:js": "esbuild ClientApp/scripts/site.js --bundle --minify --outfile=wwwroot/dist/js/site.js",
     "build": "npm run build:css && npm run build:js",
     "watch:css": "sass ClientApp/styles/site.scss wwwroot/dist/css/site.css --load-path=node_modules --watch",
-    "watch:js": "esbuild ClientApp/scripts/site.js --bundle --outfile=wwwroot/dist/js/site.js --watch"
+    "watch:js": "esbuild ClientApp/scripts/site.js --bundle --outfile=wwwroot/dist/js/site.js --watch",
+    "form": "npm run build && concurrently \"npm run watch:css\" \"npm run watch:js\""
   },
   "keywords": [],
   "author": "",

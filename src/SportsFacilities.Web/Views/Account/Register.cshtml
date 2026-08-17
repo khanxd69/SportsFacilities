@@ -8,7 +8,7 @@
 
     <div class="row row-cols-1 row-cols-md-3 g-3">
         <div class="col">
-            <sf-card title="@CustomerCategory.CpoSailor.DisplayName()" subtitle="P Number required">
+            <sf-card title="@CustomerCategory.CpoSailor.DisplayName()" subtitle="Full facility access">
                 <p>For serving CPOs and Sailors. Eligible for family membership.</p>
                 <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.CpoSailor })">
                     Continue
@@ -16,7 +16,7 @@
             </sf-card>
         </div>
         <div class="col">
-            <sf-card title="@CustomerCategory.Officer.DisplayName()" subtitle="P Number required">
+            <sf-card title="@CustomerCategory.Officer.DisplayName()" subtitle="Full facility access">
                 <p>For serving and retired Officers. Eligible for family membership.</p>
                 <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.Officer })">
                     Continue
@@ -24,7 +24,7 @@
             </sf-card>
         </div>
         <div class="col">
-            <sf-card title="@CustomerCategory.Civilian.DisplayName()" subtitle="No P Number needed">
+            <sf-card title="@CustomerCategory.Civilian.DisplayName()" subtitle="Open to everyone">
                 <p>For everyone outside the organization. No family membership; can book with or without membership.</p>
                 <sf-button variant="primary" href="@Url.Action("RegisterCivilian")">Continue</sf-button>
             </sf-card>

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
 using SportsFacilities.Web.Data.Entities;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Models.Memberships;
 using SportsFacilities.Web.Services;
 
@@ -16,6 +17,7 @@ namespace SportsFacilities.Web.Controllers;
 // real approval, so this stays a genuinely blocked empty state for most users; DevToolsController
 // exists purely to exercise this page during development.
 [Authorize(Policy = AuthPolicies.Customer)]
+[AppShell]
 public class FamilyMembersController(ApplicationDbContext db) : Controller
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

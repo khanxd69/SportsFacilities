@@ -2,7 +2,14 @@
 
 @if (Model.Rows.Count == 0)
 {
-    <p class="text-body-secondary fst-italic">@Model.EmptyMessage</p>
+    if (ViewData["AppShell"] is true)
+    {
+        <div class="app-empty">@Model.EmptyMessage</div>
+    }
+    else
+    {
+        <p class="text-body-secondary fst-italic">@Model.EmptyMessage</p>
+    }
 }
 else
 {

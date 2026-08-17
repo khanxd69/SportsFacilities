@@ -3,27 +3,42 @@
     ViewData["Title"] = Model.Name;
     var membershipLabel = Model.CoveredByMembership == MembershipType.Gymnasium ? "Gymnasium Membership" : "Golf Membership";
     var isBookable = Model.CoveredByMembership == MembershipType.Gymnasium;
+    var timeSlotsByListingId = (Dictionary<int, List<SportsFacilities.Web.Data.Entities.ListingTimeSlot>>)ViewBag.TimeSlotsByListingId;
 }
 
-<a asp-action="Index" class="d-inline-block mb-3">&larr; All Facilities</a>
+<div class="facility-detail-hero">
+    <img class="facility-detail-hero-img" src="@SportImageCatalog.Url(Model.Name, 1600, 500)" alt="@Model.Name" onerror="this.onerror=null;this.src='/images/sports/fallback.svg'" />
+    <div class="facility-detail-hero-scrim"></div>
+    <div class="facility-detail-hero-content">
+        <a asp-action="Index" class="facility-back-link">&larr; All Facilities</a>
+        <h1>@Model.Name</h1>
+        <p>@Model.Description</p>
+        <span class="facility-membership-tag">Covered by @membershipLabel</span>
+    </div>
+</div>
 
-<h1 class="mb-1">@Model.Name</h1>
-<p class="text-body-secondary">@Model.Description</p>
-<p>Covered by <strong>@membershipLabel</strong></p>
-
-<h2 class="mt-4 mb-3">Listings</h2>
-<div class="row row-cols-1 row-cols-md-2 g-3">
+<h2 class="listings-heading">Listings</h2>
+<div class="listing-grid">
     @foreach (var listing in Model.Listings.Where(l => l.IsActive).OrderBy(l => l.Name))
     {
-        <div class="col">
-            <sf-card title="@listing.Name">
+        <div class="listing-card">
+            <div class="listing-card-photo">
+                <partial name="Components/_ImageGallery" model="@(new SportsFacilities.Web.Models.Components.ImageGalleryViewModel
+                    {
+                        Id = $"listing-gallery-{listing.Id}",
+                        ImageUrls = SportImageCatalog.Urls(listing.Name, 480, 320, 3),
+                        Alt = listing.Name
+                    })" />
+            </div>
+            <div class="listing-card-body">
+                <h3>@listing.Name</h3>
                 @if (listing.Capacity is not null)
                 {
-                    <p class="text-body-secondary">Capacity: @listing.Capacity per hourly slot</p>
+                    <p class="listing-card-capacity">Capacity: @listing.Capacity per hourly slot</p>
                 }
                 else
                 {
-                    <p class="text-body-secondary">Capacity information available at the facility.</p>
+                    <p class="listing-card-capacity">Capacity information available at the facility.</p>
                 }
                 @if (isBookable)
                 {
@@ -31,22 +46,21 @@
                         Book Now
                     </sf-button>
                 }
-            </sf-card>
+                else
+                {
+                    @if (timeSlotsByListingId.TryGetValue(listing.Id, out var slots) && slots.Count > 0)
+                    {
+                        <p class="listing-card-timings">
+                            <strong>Available timings:</strong>
+                            @string.Join(", ", slots.Select(s => $"{s.StartTime:h:mm tt}–{s.EndTime:h:mm tt}"))
+                        </p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(listing.AccessInstructions))
+                    {
+                        <p class="listing-card-instructions">@listing.AccessInstructions</p>
+                    }
+                }
+            </div>
         </div>
     }
 </div>
-
-@if (isBookable)
-{
-    <div class="alert alert-light border mt-4">
-        <strong>Schedule:</strong> Sports facilities operate on hourly slots (4–5 PM, 5–6 PM,
-        6–7 PM, 7–8 PM). Pick a listing above to check availability and book.
-    </div>
-}
-else
-{
-    <div class="alert alert-light border mt-4">
-        Golf booking isn't available in this prototype — this section is for course
-        information, timings, pricing, and membership details only.
-    </div>
-}

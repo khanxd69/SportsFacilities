@@ -4,37 +4,39 @@
     ViewData["Title"] = "Family Members";
 }
 
-<h1 class="mb-4">Family Members</h1>
+<div class="app-page-header">
+    <h1>Family Members</h1>
+</div>
 
 @if (TempData["FamilyMemberAdded"] is true)
 {
-    <div class="alert alert-success">Family member added.</div>
+    <div class="app-alert app-alert-success">Family member added.</div>
 }
 
 @if (!Model.IsCategoryEligible)
 {
-    <p class="text-body-secondary">
+    <div class="app-empty">
         Family membership is only available for @CustomerCategory.CpoSailor.DisplayName() and @CustomerCategory.Officer.DisplayName() accounts.
         @CustomerCategory.Civilian.DisplayName() accounts do not include family membership (Dev-Docs §6A.5).
-    </p>
+    </div>
 }
 else if (Model.FamilyEnabledMembership is null)
 {
-    <p class="text-body-secondary">
+    <div class="app-empty">
         Family members can be added once you have an active membership.
-    </p>
+    </div>
     <sf-button variant="primary" href="@Url.Action("Index", "Memberships")">View Memberships</sf-button>
 }
 else
 {
-    <p class="text-body-secondary">
+    <p class="app-page-sub mb-3">
         Membership <strong>@Model.FamilyEnabledMembership.MemberIdCode</strong> —
         <sf-status-badge status="@Model.FamilyEnabledMembership.Status.ToString()" />
     </p>
 
     @if (Model.FamilyMembers.Count == 0)
     {
-        <p class="text-body-secondary fst-italic">No family members added yet.</p>
+        <div class="app-empty">No family members added yet.</div>
     }
     else
     {

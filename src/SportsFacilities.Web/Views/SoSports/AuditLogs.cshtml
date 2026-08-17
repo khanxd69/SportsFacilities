@@ -5,27 +5,27 @@
     string? selectedEntityType = ViewBag.SelectedEntityType;
 }
 
-<h1 class="mb-4">Audit Logs</h1>
-<p class="text-body-secondary">
-    System-wide, read-only. Records are never edited or deleted (§43/§44) — showing the most recent 200.
-</p>
+<div class="app-page-header">
+    <h1>Audit Logs</h1>
+    <p class="app-page-sub">
+        System-wide, read-only. Records are never edited or deleted (§43/§44) — showing the most recent 200.
+    </p>
+</div>
 
-<form method="get" asp-action="AuditLogs" class="row row-cols-lg-auto g-2 align-items-end mb-4">
-    <div class="col-12">
-        <label for="entityType" class="form-label">Entity Type</label>
-        <select id="entityType" name="entityType" class="form-select" onchange="this.form.submit()">
-            <option value="">All</option>
-            @foreach (var type in entityTypes)
-            {
-                <option value="@type" selected="@(type == selectedEntityType)">@type</option>
-            }
-        </select>
-    </div>
+<form method="get" asp-action="AuditLogs" class="app-field mb-4" style="max-width: 260px;">
+    <label for="entityType" class="app-label">Entity Type</label>
+    <select id="entityType" name="entityType" class="app-select" onchange="this.form.submit()">
+        <option value="">All</option>
+        @foreach (var type in entityTypes)
+        {
+            <option value="@type" selected="@(type == selectedEntityType)">@type</option>
+        }
+    </select>
 </form>
 
 @if (Model.Count == 0)
 {
-    <p class="text-body-secondary fst-italic">No audit records yet.</p>
+    <div class="app-empty">No audit records yet.</div>
 }
 else
 {
@@ -45,10 +45,10 @@ else
                 {
                     <tr>
                         <td>@log.Timestamp.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
-                        <td>@log.ActorName <span class="text-body-secondary">(@log.ActorRole)</span></td>
+                        <td>@log.ActorName <span class="app-muted">(@log.ActorRole)</span></td>
                         <td>@log.Action</td>
                         <td>@log.EntityType #@log.EntityId</td>
-                        <td class="text-body-secondary small">
+                        <td class="app-muted" style="font-size: 12px;">
                             @(log.PreviousState ?? "—") &rarr; @(log.NewState ?? "—")
                         </td>
                     </tr>

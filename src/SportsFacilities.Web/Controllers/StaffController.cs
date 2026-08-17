@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Services;
 
 namespace SportsFacilities.Web.Controllers;
@@ -14,6 +15,7 @@ namespace SportsFacilities.Web.Controllers;
 // lookup; there's no separate member-card-scan flow in this prototype (flagged in Phase 8's
 // notes as a [REC] assumption already).
 [Authorize(Policy = AuthPolicies.Staff)]
+[AppShell]
 public class StaffController(ApplicationDbContext db, BookingService bookingService, AuditService audit) : Controller
 {
     private int CurrentStaffId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

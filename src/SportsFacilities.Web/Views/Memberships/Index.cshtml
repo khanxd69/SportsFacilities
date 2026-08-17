@@ -1,71 +1,106 @@
+@using SportsFacilities.Web.Constants
 @model List<SportsFacilities.Web.Models.Memberships.PlanCardViewModel>
 @{
-    Layout = "_CustomerLayout";
+    Layout = "_Layout";
     ViewData["Title"] = "Memberships";
 }
 
-<h1 class="mb-4">Memberships</h1>
+<div class="page-intro">
+    <h1>Memberships</h1>
+    <p>Choose a membership and unlock unlimited access to everything it covers.</p>
+</div>
 
 @if (TempData["MembershipError"] is string error)
 {
-    <div class="alert alert-danger">@error</div>
+    <div class="alert alert-danger" style="max-width: 1200px; margin: 0 auto 24px;">@error</div>
 }
 
-<div class="row row-cols-1 row-cols-md-2 g-4">
+<div class="membership-grid">
     @foreach (var card in Model)
     {
-        <div class="col">
-            <sf-card title="@card.Plan.Name" subtitle="@($"{card.Plan.DurationMonths} month(s) · PKR {card.Plan.BasePrice:0.##}")">
-                <p>@card.Plan.Description</p>
+        var coverName = card.Plan.Type == MembershipType.Golf ? "Golf" : "Gymnasium";
+        var amenityNames = card.IncludedFacilities
+            .SelectMany(f => f.Listings.Where(l => l.IsActive))
+            .OrderBy(l => l.Name)
+            .Select(l => l.Name)
+            .ToList();
 
-                @if (card.ExistingMembership is not null)
-                {
-                    <p class="mb-2">
-                        <sf-status-badge status="@card.ExistingMembership.Status.ToString()" />
-                        — <strong>@card.ExistingMembership.MemberIdCode</strong>
-                    </p>
-                    @if (card.ExistingMembership.Status == SportsFacilities.Web.Constants.MembershipStatus.Pending && card.LatestPayment is not null)
+        <div class="membership-card">
+            <div class="membership-card-photo">
+                <img src="@SportImageCatalog.Url(coverName, 640, 480)" alt="@card.Plan.Name"                     onerror="this.onerror=null;this.src='/images/sports/fallback.svg'" />
+            </div>
+            <div class="membership-card-body">
+                <h2>@card.Plan.Name</h2>
+                <div class="membership-card-amenities-label">Amenities Included</div>
+                <p class="membership-card-amenities">@string.Join(" · ", amenityNames)</p>
+
+                <div class="membership-card-actions">
+                    @if (card.ExistingMembership is not null)
                     {
-                        if (card.LatestPayment.Status == SportsFacilities.Web.Constants.PaymentStatus.Pending)
+                        <p class="mb-2">
+                            <sf-status-badge status="@card.ExistingMembership.Status.ToString()" />
+                            — <strong>@card.ExistingMembership.MemberIdCode</strong>
+                        </p>
+                        if (card.ExistingMembership.Status == MembershipStatus.Pending && card.LatestPayment is not null)
                         {
-                            <sf-button variant="primary" size="sm" href="@Url.Action("Pay", "Payments", new { id = card.LatestPayment.Id })">
-                                Complete Payment (PKR @card.Plan.BasePrice.ToString("0.##"))
+                            if (card.LatestPayment.Status == PaymentStatus.Pending)
+                            {
+                                <sf-button variant="primary" size="sm" href="@Url.Action("Pay", "Payments", new { id = card.LatestPayment.Id })">
+                                    Complete Payment (PKR @card.Plan.BasePrice.ToString("0.##"))
+                                </sf-button>
+                            }
+                            else if (card.LatestPayment.Status == PaymentStatus.Failed)
+                            {
+                                <form method="post" asp-controller="Payments" asp-action="RetryMembershipPayment" asp-route-membershipId="@card.ExistingMembership.Id">
+                                    <sf-button type="submit" variant="primary" size="sm">Retry Payment</sf-button>
+                                </form>
+                            }
+                        }
+                        else if (card.ExistingMembership.IsFamilyEnabled)
+                        {
+                            <sf-button variant="outline-primary" size="sm" href="@Url.Action("Index", "FamilyMembers")">
+                                Manage Family Members
                             </sf-button>
                         }
-                        else if (card.LatestPayment.Status == SportsFacilities.Web.Constants.PaymentStatus.Failed)
-                        {
-                            <form method="post" asp-controller="Payments" asp-action="RetryMembershipPayment" asp-route-membershipId="@card.ExistingMembership.Id">
-                                <sf-button type="submit" variant="primary" size="sm">Retry Payment</sf-button>
-                            </form>
-                        }
                     }
-                    else if (card.ExistingMembership.IsFamilyEnabled)
+                    else if (card.ExistingApplication is not null)
                     {
-                        <sf-button variant="outline-primary" size="sm" href="@Url.Action("Index", "FamilyMembers")">
-                            Manage Family Members
+                        <p class="mb-2">
+                            Application status: <sf-status-badge status="@card.ExistingApplication.Status.ToString()" />
+                        </p>
+                        <sf-button variant="outline-primary" size="sm" href="@Url.Action("MyApplications")">
+                            View My Applications
                         </sf-button>
                     }
-                }
-                else if (card.ExistingApplication is not null)
-                {
-                    <p class="mb-2">
-                        Application status: <sf-status-badge status="@card.ExistingApplication.Status.ToString()" />
-                    </p>
-                    <sf-button variant="outline-primary" size="sm" href="@Url.Action("MyApplications")">
-                        View My Applications
-                    </sf-button>
-                }
-                else if (card.IsEligible)
-                {
-                    <sf-button variant="primary" href="@Url.Action("Apply", new { planId = card.Plan.Id })">
-                        Apply
-                    </sf-button>
-                }
-                else
-                {
-                    <p class="text-body-secondary fst-italic mb-0">Not available for your account category.</p>
-                }
-            </sf-card>
+                    else if (card.IsEligible)
+                    {
+                        <sf-button variant="primary" size="sm" href="@Url.Action("Apply", new { planId = card.Plan.Id })">
+                            Apply
+                        </sf-button>
+                    }
+                    else
+                    {
+                        <p class="text-body-secondary small mb-0">Not available for your account category.</p>
+                    }
+                </div>
+
+                <sf-modal id="@("plan-" + card.Plan.Id)" title="@card.Plan.Name" trigger-text="View Details" trigger-variant="outline-secondary">
+                    <p class="text-body-secondary mb-3">@card.Plan.Description</p>
+                    @foreach (var facility in card.IncludedFacilities)
+                    {
+                        <h6 class="mt-3 mb-2">@facility.Name</h6>
+                        <div class="modal-amenity-grid">
+                            @foreach (var listing in facility.Listings.Where(l => l.IsActive).OrderBy(l => l.Name))
+                            {
+                                <div class="modal-amenity-item">
+                                    <img src="@SportImageCatalog.Url(listing.Name, 200, 150)" alt="@listing.Name"                                         onerror="this.onerror=null;this.src='/images/sports/fallback.svg'" />
+                                    <span>@listing.Name</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </sf-modal>
+            </div>
         </div>
     }
 </div>

@@ -5,22 +5,26 @@
     var description = (string)ViewBag.Description;
 }
 
-<div class="col-lg-6 mx-auto">
+<div class="app-panel-narrow">
     <h1 class="mb-3">Complete Payment</h1>
-    <p class="text-body-secondary">
+    <p class="app-page-sub">
         This is a simulated payment step — no real gateway is connected in this prototype.
     </p>
 
-    <dl class="row mt-4">
-        <dt class="col-sm-4">For</dt>
-        <dd class="col-sm-8">@description</dd>
-
-        <dt class="col-sm-4">Amount</dt>
-        <dd class="col-sm-8">PKR @Model.Amount.ToString("0.##")</dd>
-
-        <dt class="col-sm-4">Status</dt>
-        <dd class="col-sm-8"><sf-status-badge status="@Model.Status.ToString()" /></dd>
-    </dl>
+    <div class="app-detail-list mt-4">
+        <div class="app-detail-row">
+            <span class="app-detail-label">For</span>
+            <span class="app-detail-value">@description</span>
+        </div>
+        <div class="app-detail-row">
+            <span class="app-detail-label">Amount</span>
+            <span class="app-detail-value">PKR @Model.Amount.ToString("0.##")</span>
+        </div>
+        <div class="app-detail-row">
+            <span class="app-detail-label">Status</span>
+            <span class="app-detail-value"><sf-status-badge status="@Model.Status.ToString()" /></span>
+        </div>
+    </div>
 
     <div class="d-flex gap-2 mt-4">
         <form method="post" asp-controller="Payments" asp-action="Complete" asp-route-id="@Model.Id">

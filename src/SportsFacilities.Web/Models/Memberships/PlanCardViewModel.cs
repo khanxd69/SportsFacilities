@@ -9,4 +9,8 @@ public class PlanCardViewModel
     public MembershipApplication? ExistingApplication { get; init; }
     public Membership? ExistingMembership { get; init; }
     public Payment? LatestPayment { get; init; }
+
+    // Real Facilities (with their Listings) whose CoveredByMembership matches this plan's
+    // Type — drives the "Amenities Included" card summary and the detail-view breakdown.
+    public required List<Facility> IncludedFacilities { get; init; }
 }

@@ -1,18 +1,27 @@
 @{
-    // Customer dashboard sidebar (Dev-Docs §50, plus Family Members added per §6A.4 "add
-    // eligible family members manually from their dashboard" — not itself a named §50 nav
-    // item, but explicitly directed to live in the dashboard). Home/Profile (Phase 5),
-    // Facilities (Phase 6), Bookings/My Bookings (Phase 7), Memberships/My Membership and
-    // Family Members (Phase 8/9) are all real now. "Bookings"/"My Bookings" share one
-    // booking-history page; "Memberships"/"My Membership" share plan discovery.
+    // Customer dashboard sidebar (Dev-Docs §50, plus Family Members per §6A.4), restyled per
+    // Dev-Docs/design-system-v2.md (Ops Console). Nav items/routes are unchanged from before
+    // the visual pass — only the rendering (icon, current-page state) is new.
+    List<(string Label, string Controller, string Action, string Icon)> items =
+    [
+        ("Home", "Dashboard", "Index", "home"),
+        ("Facilities", "Facilities", "Index", "building"),
+        ("Memberships", "Memberships", "Index", "badge"),
+        ("Bookings", "Bookings", "Mine", "calendar"),
+        ("My Membership", "Memberships", "Index", "badge"),
+        ("My Bookings", "Bookings", "Mine", "calendar"),
+        ("Family Members", "FamilyMembers", "Index", "user-plus"),
+        ("Profile", "Dashboard", "Profile", "user-circle")
+    ];
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 }
-<div class="list-group">
-    <a asp-controller="Dashboard" asp-action="Index" class="list-group-item list-group-item-action">Home</a>
-    <a asp-controller="Facilities" asp-action="Index" class="list-group-item list-group-item-action">Facilities</a>
-    <a asp-controller="Memberships" asp-action="Index" class="list-group-item list-group-item-action">Memberships</a>
-    <a asp-controller="Bookings" asp-action="Mine" class="list-group-item list-group-item-action">Bookings</a>
-    <a asp-controller="Memberships" asp-action="Index" class="list-group-item list-group-item-action">My Membership</a>
-    <a asp-controller="Bookings" asp-action="Mine" class="list-group-item list-group-item-action">My Bookings</a>
-    <a asp-controller="FamilyMembers" asp-action="Index" class="list-group-item list-group-item-action">Family Members</a>
-    <a asp-controller="Dashboard" asp-action="Profile" class="list-group-item list-group-item-action">Profile</a>
-</div>
+<div class="app-sidebar-brand"><span class="dot"></span> Naval Sports Facilities</div>
+@foreach (var (label, controller, action, icon) in items)
+{
+    var isActive = string.Equals(controller, currentController, StringComparison.OrdinalIgnoreCase)
+                   && string.Equals(action, currentAction, StringComparison.OrdinalIgnoreCase);
+    <a asp-controller="@controller" asp-action="@action" class="app-nav-item @(isActive ? "is-active" : "")">
+        <sf-icon name="@icon" /> @label
+    </a>
+}

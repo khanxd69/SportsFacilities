@@ -5,24 +5,29 @@
     var isStudent = Model.Category is CustomerCategory.CpoSailor or CustomerCategory.Officer;
 }
 
-<h1 class="mb-4">My Profile</h1>
+<div class="app-page-header">
+    <h1>My Profile</h1>
+</div>
 
 @if (TempData["ProfileUpdated"] is true)
 {
-    <div class="alert alert-success">Your profile has been updated.</div>
+    <div class="app-alert app-alert-success">Your profile has been updated.</div>
 }
 
-<div class="col-lg-6">
-    <dl class="row mb-4">
-        <dt class="col-sm-4">Email</dt>
-        <dd class="col-sm-8">@Model.Email</dd>
-
+<div class="app-form-narrow">
+    <div class="app-detail-list">
+        <div class="app-detail-row">
+            <span class="app-detail-label">Email</span>
+            <span class="app-detail-value">@Model.Email</span>
+        </div>
         @if (!string.IsNullOrEmpty(Model.PNumber))
         {
-            <dt class="col-sm-4">P Number</dt>
-            <dd class="col-sm-8">@Model.PNumber</dd>
+            <div class="app-detail-row">
+                <span class="app-detail-label">P Number</span>
+                <span class="app-detail-value">@Model.PNumber</span>
+            </div>
         }
-    </dl>
+    </div>
 
     <form asp-action="Profile" method="post">
         <input type="hidden" asp-for="Email" />

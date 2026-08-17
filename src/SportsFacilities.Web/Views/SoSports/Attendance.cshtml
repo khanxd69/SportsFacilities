@@ -1,38 +1,128 @@
-@model List<SportsFacilities.Web.Data.Entities.Attendance>
+@model SportsFacilities.Web.Models.Admin.AttendanceViewModel
 @{
     Layout = "_AdminLayout";
+    var monthNames = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.MonthNames;
 }
 
-<h1 class="mb-4">Attendance</h1>
-<p class="text-body-secondary">Staff self check-in/out — most recent 200 records.</p>
+<div class="app-page-header">
+    <h1>Attendance</h1>
+    <p class="app-page-sub">System-wide, read-only. Marking staff Present/Absent is done by each facility's Chief.</p>
+</div>
 
-@if (Model.Count == 0)
+<div class="app-tabs mb-4">
+    @foreach (var facility in Model.Facilities)
+    {
+        <a href="@Url.Action("Attendance", new { facilityId = facility.Id })"
+           class="app-tab @(facility.Id == Model.SelectedFacilityId ? "is-active" : "")">@facility.Name</a>
+    }
+</div>
+
+@if (Model.SelectedFacilityId is null)
 {
-    <p class="text-body-secondary fst-italic">No attendance records yet.</p>
+    <div class="app-empty">No facilities yet.</div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Staff</th>
-                    <th scope="col">Check In</th>
-                    <th scope="col">Check Out</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var record in Model)
-                {
-                    <tr>
-                        <td>@record.Date.ToString("MMM d, yyyy")</td>
-                        <td>@record.StaffAccount?.FullName</td>
-                        <td>@(record.CheckInTime?.ToLocalTime().ToString("h:mm tt") ?? "—")</td>
-                        <td>@(record.CheckOutTime?.ToLocalTime().ToString("h:mm tt") ?? "—")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <form method="get" asp-action="Attendance" class="d-flex gap-2 align-items-end mb-4" style="flex-wrap: wrap;">
+        <input type="hidden" name="facilityId" value="@Model.SelectedFacilityId" />
+        <div class="app-field mb-0" style="min-width: 240px;">
+            <label for="staffName" class="app-label">Staff Name</label>
+            <input type="text" id="staffName" name="staffName" class="app-input" value="@Model.StaffName" />
+        </div>
+        <sf-button type="submit" variant="secondary">Filter</sf-button>
+        <sf-button variant="outline-secondary" href="@Url.Action("Attendance", new { facilityId = Model.SelectedFacilityId })">Reset</sf-button>
+    </form>
+
+    <sf-card title="Today's Staff">
+        @if (Model.TodayRows.Count == 0)
+        {
+            <div class="app-empty">No staff at this facility yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Staff</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Check In</th>
+                            <th scope="col">Check Out</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.TodayRows)
+                        {
+                            <tr>
+                                <td>@row.Staff.FullName</td>
+                                <td>
+                                    @if (row.Record is null)
+                                    {
+                                        <sf-status-badge status="Not Marked" />
+                                    }
+                                    else
+                                    {
+                                        <sf-status-badge status="@row.Record.Status.ToString()" />
+                                    }
+                                </td>
+                                <td>@(row.Record?.CheckInTime?.ToLocalTime().ToString("h:mm tt") ?? "—")</td>
+                                <td>@(row.Record?.CheckOutTime?.ToLocalTime().ToString("h:mm tt") ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </sf-card>
+
+    <div class="mb-3"></div>
+
+    <sf-card title="@($"Monthly Summary — {monthNames[Model.Month - 1]} {Model.Year}")">
+        <form method="get" asp-action="Attendance" class="d-flex gap-2 align-items-end mb-3" style="flex-wrap: wrap;">
+            <input type="hidden" name="facilityId" value="@Model.SelectedFacilityId" />
+            <input type="hidden" name="staffName" value="@Model.StaffName" />
+            <div class="app-field mb-0">
+                <label for="month" class="app-label">Month</label>
+                <select id="month" name="month" class="app-select">
+                    @for (var m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(m == Model.Month)">@monthNames[m - 1]</option>
+                    }
+                </select>
+            </div>
+            <div class="app-field mb-0">
+                <label for="year" class="app-label">Year</label>
+                <input type="number" id="year" name="year" class="app-input" value="@Model.Year" style="width: 100px;" />
+            </div>
+            <sf-button type="submit" variant="secondary">Go</sf-button>
+        </form>
+        @if (Model.MonthlyRows.Count == 0)
+        {
+            <div class="app-empty">No staff at this facility yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Staff</th>
+                            <th scope="col">Days Present</th>
+                            <th scope="col">Days Absent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.MonthlyRows)
+                        {
+                            <tr>
+                                <td>@row.Staff.FullName</td>
+                                <td>@row.PresentDays</td>
+                                <td>@row.AbsentDays</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </sf-card>
 }

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
 using SportsFacilities.Web.Data.Entities;
+using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Models.Admin;
 using SportsFacilities.Web.Services;
 
@@ -17,12 +18,14 @@ namespace SportsFacilities.Web.Controllers;
 // creates them (§37) — so this had to come before a real Chief/Staff module could be
 // anything more than a shell.
 [Authorize(Policy = AuthPolicies.SoSports)]
+[AppShell]
 public class SoSportsController(
     ApplicationDbContext db,
     IPasswordHasher<AdminAccount> adminPasswordHasher,
     IEmailSender emailSender,
     IWebHostEnvironment environment,
-    AuditService audit) : Controller
+    AuditService audit,
+    AttendanceService attendanceService) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -170,16 +173,33 @@ public class SoSportsController(
         return View();
     }
 
-    public async Task<IActionResult> Members(string? query)
+    public async Task<IActionResult> Members(string? query, CustomerCategory? category, DateOnly? joinedFrom, DateOnly? joinedTo)
     {
         ViewData["Title"] = "Members";
         ViewData["AdminRole"] = AdminRole.SoSports;
         ViewBag.Query = query;
+        ViewBag.Category = category;
+        ViewBag.JoinedFrom = joinedFrom;
+        ViewBag.JoinedTo = joinedTo;
 
         var users = db.Users.AsQueryable();
         if (!string.IsNullOrWhiteSpace(query))
         {
             users = users.Where(u => u.FullName.Contains(query) || u.Email.Contains(query));
+        }
+        if (category is not null)
+        {
+            users = users.Where(u => u.Category == category);
+        }
+        if (joinedFrom is not null)
+        {
+            var from = DateTime.SpecifyKind(joinedFrom.Value.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+            users = users.Where(u => u.CreatedAt >= from);
+        }
+        if (joinedTo is not null)
+        {
+            var to = DateTime.SpecifyKind(joinedTo.Value.ToDateTime(TimeOnly.MaxValue), DateTimeKind.Utc);
+            users = users.Where(u => u.CreatedAt <= to);
         }
         return View(await users.OrderBy(u => u.FullName).ToListAsync());
     }
@@ -264,6 +284,28 @@ public class SoSportsController(
         return View(facilities);
     }
 
+    // The one write action on this otherwise read-only page (see the comment above
+    // Facilities()) — deliberately narrow: just the on/off switch, not a second edit surface.
+    // BookingsController/BookingService also check Facility.IsActive independently, so this
+    // isn't the only thing standing between an inactive facility and a booking.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleFacilityActive(int id)
+    {
+        var facility = await db.Facilities.FindAsync(id);
+        if (facility is null)
+        {
+            return NotFound();
+        }
+
+        facility.IsActive = !facility.IsActive;
+        await db.SaveChangesAsync();
+        await audit.LogAsync(User, "FacilityActiveToggled", "Facility", facility.Id, newState: $"IsActive={facility.IsActive}");
+
+        TempData["ReviewSuccess"] = $"{facility.Name} is now {(facility.IsActive ? "active" : "inactive")}.";
+        return RedirectToAction(nameof(Facilities));
+    }
+
     // Revenue trend — same completed-Payment source as the dashboard's current-month figure,
     // just grouped by month instead of filtered to the current month only.
     public async Task<IActionResult> Reports()
@@ -277,7 +319,7 @@ public class SoSportsController(
 
         var completedPayments = await db.Payments
             .Where(p => p.Status == PaymentStatus.Completed && p.CreatedAt >= earliestUtc)
-            .Select(p => new { p.CreatedAt, p.Amount, p.Method })
+            .Select(p => new { p.CreatedAt, p.Amount, p.Method, p.ReferenceType })
             .ToListAsync();
 
         var trend = Enumerable.Range(0, monthsBack)
@@ -289,7 +331,9 @@ public class SoSportsController(
                 {
                     Month = month,
                     CashRevenue = monthPayments.Where(p => p.Method == PaymentMethod.Cash).Sum(p => p.Amount),
-                    OnlineRevenue = monthPayments.Where(p => p.Method == PaymentMethod.Online).Sum(p => p.Amount)
+                    OnlineRevenue = monthPayments.Where(p => p.Method == PaymentMethod.Online).Sum(p => p.Amount),
+                    BookingRevenue = monthPayments.Where(p => p.ReferenceType == PaymentReferenceType.Booking).Sum(p => p.Amount),
+                    MembershipRevenue = monthPayments.Where(p => p.ReferenceType == PaymentReferenceType.Membership).Sum(p => p.Amount)
                 };
             })
             .ToList();
@@ -297,18 +341,41 @@ public class SoSportsController(
         return View(trend);
     }
 
-    // Staff self check-in/out (StaffController.CheckIn/CheckOut) surfaced system-wide.
-    public async Task<IActionResult> Attendance()
+    // Facility-tabbed, system-wide view of Staff self check-in/out (StaffController.CheckIn/
+    // CheckOut) plus any Chief-marked Present/Absent rows (ChiefController.MarkAttendance) —
+    // read-only here; editing is scoped to each facility's own Chief.
+    public async Task<IActionResult> Attendance(int? facilityId, string? staffName, int? month, int? year)
     {
         ViewData["Title"] = "Attendance";
         ViewData["AdminRole"] = AdminRole.SoSports;
 
-        var records = await db.Attendances
-            .Include(a => a.StaffAccount)
-            .OrderByDescending(a => a.Date).ThenByDescending(a => a.CheckInTime)
-            .Take(200)
-            .ToListAsync();
-        return View(records);
+        var facilities = await db.Facilities.OrderBy(f => f.Name).ToListAsync();
+        var selectedFacilityId = facilityId ?? facilities.FirstOrDefault()?.Id;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var selectedMonth = month is >= 1 and <= 12 ? month.Value : today.Month;
+        var selectedYear = year is > 0 ? year.Value : today.Year;
+
+        var staffQuery = db.AdminAccounts
+            .Where(a => a.Role == AdminRole.Staff
+                && db.Facilities.Any(f => f.Id == selectedFacilityId && f.ChiefAccountId == a.ChiefAdminId));
+        if (!string.IsNullOrWhiteSpace(staffName))
+        {
+            staffQuery = staffQuery.Where(a => a.FullName.Contains(staffName));
+        }
+        var staff = await staffQuery.OrderBy(a => a.FullName).ToListAsync();
+
+        var (todayRows, monthlyRows) = await attendanceService.BuildAsync(staff, selectedMonth, selectedYear);
+
+        return View(new AttendanceViewModel
+        {
+            Facilities = facilities,
+            SelectedFacilityId = selectedFacilityId,
+            StaffName = staffName,
+            Month = selectedMonth,
+            Year = selectedYear,
+            TodayRows = todayRows,
+            MonthlyRows = monthlyRows
+        });
     }
 
     private async Task PopulateAvailableFacilitiesAsync()

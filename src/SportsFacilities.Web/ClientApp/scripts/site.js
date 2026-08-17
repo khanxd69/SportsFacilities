@@ -1,41 +1,47 @@
 import "bootstrap";
 
-// Landing page stats-strip count-up — animates each .stat .n from 0 to its real
-// data-count value once the strip scrolls into view. Purely cosmetic; the underlying
-// numbers come from the server (Controllers/HomeController.cs), never fabricated here.
-function initStatsCountUp() {
-  const strip = document.getElementById("stats-strip");
-  if (!strip || !("IntersectionObserver" in window)) return;
+// Password show/hide toggle — markup comes from TagHelpers/InputTagHelper.cs
+// (every <sf-input type="password"> gets one automatically). Never submits the form.
+function initPasswordToggles() {
+  document.querySelectorAll(".password-toggle-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-password-toggle");
+      const input = targetId && document.getElementById(targetId);
+      if (!input) return;
 
-  const animate = () => {
-    strip.querySelectorAll(".stat .n").forEach((el) => {
-      const target = parseInt(el.getAttribute("data-count") || "0", 10);
-      const steps = 24;
-      const increment = Math.max(1, Math.round(target / steps));
-      let current = 0;
-      const timer = setInterval(() => {
-        current += increment;
-        if (current >= target) {
-          current = target;
-          clearInterval(timer);
-        }
-        el.textContent = String(current);
-      }, 40);
+      const showing = input.type === "password";
+      input.type = showing ? "text" : "password";
+      btn.classList.toggle("is-visible", showing);
+      const label = showing ? "Hide password" : "Show password";
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
     });
-  };
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          animate();
-          observer.disconnect();
-        }
-      });
-    },
-    { threshold: 0.4 }
-  );
-  observer.observe(strip);
+  });
 }
 
-document.addEventListener("DOMContentLoaded", initStatsCountUp);
+// Image gallery/carousel — markup comes from Views/Shared/Components/_ImageGallery.cshtml.
+// Plain crossfade + dot/arrow controls, no external library. Single-image galleries render
+// with no prev/next/dots at all, so this is a no-op for them.
+function initImageGalleries() {
+  document.querySelectorAll("[data-image-gallery]").forEach((gallery) => {
+    const slides = Array.from(gallery.querySelectorAll(".image-gallery-slide"));
+    const dots = Array.from(gallery.querySelectorAll("[data-gallery-dot]"));
+    if (slides.length < 2) return;
+
+    let index = 0;
+    const show = (next) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
+      dots.forEach((dot, i) => dot.classList.toggle("is-active", i === index));
+    };
+
+    gallery.querySelector("[data-gallery-prev]")?.addEventListener("click", () => show(index - 1));
+    gallery.querySelector("[data-gallery-next]")?.addEventListener("click", () => show(index + 1));
+    dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initPasswordToggles();
+  initImageGalleries();
+});

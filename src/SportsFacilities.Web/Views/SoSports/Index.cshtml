@@ -3,63 +3,73 @@
     Layout = "_AdminLayout";
 }
 
-<h1 class="mb-4">@SportsFacilities.Web.Constants.AdminRole.SoSports.DisplayName() Dashboard</h1>
+<div class="app-page-header">
+    <h1>@SportsFacilities.Web.Constants.AdminRole.SoSports.DisplayName() Dashboard</h1>
+</div>
 
-<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
-    <div class="col">
-        <sf-card title="Total Members"><p class="fs-3 mb-0">@Model.TotalMembers</p></sf-card>
+<div class="app-grid app-grid-stats mb-4">
+    <div class="app-card">
+        <div class="app-card-label">Total Members</div>
+        <div class="app-stat">@Model.TotalMembers</div>
     </div>
-    <div class="col">
-        <sf-card title="Active Memberships"><p class="fs-3 mb-0">@Model.ActiveMemberships</p></sf-card>
+    <div class="app-card">
+        <div class="app-card-label">Active Memberships</div>
+        <div class="app-stat">@Model.ActiveMemberships</div>
     </div>
-    <div class="col">
-        <sf-card title="Pending Applications"><p class="fs-3 mb-0">@Model.PendingApplications</p></sf-card>
+    <div class="app-card">
+        <div class="app-card-label">Pending Applications</div>
+        <div class="app-stat">@Model.PendingApplications</div>
     </div>
-    <div class="col">
-        <sf-card title="Staff Present Today"><p class="fs-3 mb-0">@Model.StaffPresentToday</p></sf-card>
+    <div class="app-card">
+        <div class="app-card-label">Staff Present Today</div>
+        <div class="app-stat">@Model.StaffPresentToday</div>
     </div>
-    <div class="col">
-        <sf-card title="Bookings This Month"><p class="fs-3 mb-0">@Model.BookingsThisMonth</p></sf-card>
+    <div class="app-card">
+        <div class="app-card-label">Bookings This Month</div>
+        <div class="app-stat">@Model.BookingsThisMonth</div>
     </div>
-    <div class="col">
-        <sf-card title="Revenue This Month"><p class="fs-3 mb-0">PKR @Model.RevenueThisMonth.ToString("N0")</p></sf-card>
+    <div class="app-card">
+        <div class="app-card-label">Revenue This Month</div>
+        <div class="app-stat">PKR @Model.RevenueThisMonth.ToString("N0")</div>
     </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-md-6">
-        <sf-card title="Facility Usage" subtitle="All-time confirmed bookings">
-            @if (Model.FacilityUsage.Count == 0)
-            {
-                <p class="text-body-secondary fst-italic mb-0">No bookings yet.</p>
-            }
-            else
-            {
-                <ul class="list-unstyled mb-0">
-                    @foreach (var (facilityName, count) in Model.FacilityUsage)
-                    {
-                        <li>@facilityName — @count</li>
-                    }
-                </ul>
-            }
-        </sf-card>
-    </div>
-    <div class="col-md-6">
-        <sf-card title="User Category Distribution">
-            <ul class="list-unstyled mb-0">
-                @foreach (var (category, count) in Model.CategoryDistribution)
+<div class="app-grid app-grid-even-2">
+    <sf-card title="Facility Usage" subtitle="All-time confirmed bookings">
+        @if (Model.FacilityUsage.Count == 0)
+        {
+            <div class="app-empty">No bookings yet.</div>
+        }
+        else
+        {
+            <div class="app-detail-list">
+                @foreach (var (facilityName, count) in Model.FacilityUsage)
                 {
-                    <li>@category — @count</li>
+                    <div class="app-detail-row">
+                        <span class="app-detail-label">@facilityName</span>
+                        <span class="app-detail-value">@count</span>
+                    </div>
                 }
-            </ul>
-        </sf-card>
-    </div>
+            </div>
+        }
+    </sf-card>
+    <sf-card title="User Category Distribution">
+        <div class="app-detail-list">
+            @foreach (var (category, count) in Model.CategoryDistribution)
+            {
+                <div class="app-detail-row">
+                    <span class="app-detail-label">@category</span>
+                    <span class="app-detail-value">@count</span>
+                </div>
+            }
+        </div>
+    </sf-card>
 </div>
 
-<h2 class="h5 mt-4 mb-3">Upcoming Bookings</h2>
+<h2 class="app-section-label">Upcoming Bookings</h2>
 @if (Model.UpcomingBookings.Count == 0)
 {
-    <p class="text-body-secondary fst-italic">No upcoming bookings.</p>
+    <div class="app-empty">No upcoming bookings.</div>
 }
 else
 {
@@ -87,15 +97,3 @@ else
         </table>
     </div>
 }
-
-<div class="d-flex gap-2 flex-wrap mt-3">
-    <sf-button variant="primary" href="@Url.Action("Chiefs")">Manage Chiefs</sf-button>
-    <sf-button variant="outline-primary" href="@Url.Action("Facilities")">Facilities / Listings</sf-button>
-    <sf-button variant="outline-primary" href="@Url.Action("Members")">All Members</sf-button>
-    <sf-button variant="outline-primary" href="@Url.Action("Memberships")">All Memberships</sf-button>
-    <sf-button variant="outline-primary" href="@Url.Action("Bookings")">All Bookings</sf-button>
-    <sf-button variant="outline-primary" href="@Url.Action("Applications")">All Applications</sf-button>
-    <sf-button variant="outline-primary" href="@Url.Action("Attendance")">Attendance</sf-button>
-    <sf-button variant="outline-primary" href="@Url.Action("Reports")">Reports</sf-button>
-    <sf-button variant="outline-primary" href="@Url.Action("AuditLogs")">Audit Logs</sf-button>
-</div>

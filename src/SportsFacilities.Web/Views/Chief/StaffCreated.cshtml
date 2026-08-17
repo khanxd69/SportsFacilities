@@ -5,12 +5,14 @@
     int staffId = ViewBag.StaffId;
 }
 
-<h1 class="mb-3">Staff Created</h1>
+<div class="app-page-header">
+    <h1>Staff Created</h1>
+</div>
 <p><strong>@ViewBag.Email</strong> has been added as Staff. Credentials have been emailed.</p>
 
 @if (!string.IsNullOrEmpty(devPassword))
 {
-    <div class="alert alert-warning">
+    <div class="app-alert app-alert-warning">
         <strong>Development only</strong> — temporary password: <code>@devPassword</code>
     </div>
 }

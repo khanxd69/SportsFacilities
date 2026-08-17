@@ -1,0 +1,23 @@
+@model SportsFacilities.Web.Models.Components.ImageGalleryViewModel
+
+<div class="image-gallery" id="@Model.Id" data-image-gallery>
+    <div class="image-gallery-track">
+        @for (var i = 0; i < Model.ImageUrls.Count; i++)
+        {
+            <img src="@Model.ImageUrls[i]" alt="@Model.Alt" loading="lazy"
+                 class="image-gallery-slide @(i == 0 ? "is-active" : "")"
+                 onerror="this.onerror=null;this.src='/images/sports/fallback.svg'" />
+        }
+    </div>
+    @if (Model.ImageUrls.Count > 1)
+    {
+        <button type="button" class="image-gallery-btn image-gallery-prev" aria-label="Previous photo of @Model.Alt" data-gallery-prev>&larr;</button>
+        <button type="button" class="image-gallery-btn image-gallery-next" aria-label="Next photo of @Model.Alt" data-gallery-next>&rarr;</button>
+        <div class="image-gallery-dots" role="tablist" aria-label="@(Model.Alt) photos">
+            @for (var i = 0; i < Model.ImageUrls.Count; i++)
+            {
+                <button type="button" class="image-gallery-dot @(i == 0 ? "is-active" : "")" aria-label="Show photo @(i + 1)" data-gallery-dot="@i"></button>
+            }
+        </div>
+    }
+</div>
