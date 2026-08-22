@@ -8,8 +8,8 @@
     ViewData["Title"] = $"Book {listing.Name}";
 }
 
-<a asp-controller="Facilities" asp-action="Details" asp-route-id="@listing.FacilityId" class="app-back-link">
-    &larr; Back to @listing.Facility?.Name
+<a asp-controller="Dashboard" asp-action="Facilities" class="app-back-link">
+    &larr; Back to Facilities
 </a>
 
 <div class="app-page-header">

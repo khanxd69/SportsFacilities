@@ -162,4 +162,19 @@ public class StaffController(ApplicationDbContext db, BookingService bookingServ
             .OrderBy(l => l.Name)
             .ToListAsync();
     }
+
+    public async Task<IActionResult> ActiveMembers()
+    {
+        ViewData["Title"] = "Active Members";
+        ViewData["AdminRole"] = AdminRole.Staff;
+
+        var activeMembers = await db.Memberships
+            .Include(m => m.User)
+            .Include(m => m.Plan)
+            .Where(m => m.Status == MembershipStatus.Active || m.Status == MembershipStatus.Pending)
+            .OrderByDescending(m => m.CreatedAt)
+            .ToListAsync();
+
+        return View(activeMembers);
+    }
 }

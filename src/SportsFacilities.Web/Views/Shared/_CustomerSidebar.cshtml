@@ -5,13 +5,14 @@
     List<(string Label, string Controller, string Action, string Icon)> items =
     [
         ("Home", "Dashboard", "Index", "home"),
-        ("Facilities", "Facilities", "Index", "building"),
+        ("Facilities", "Dashboard", "Facilities", "building"),
         ("Memberships", "Memberships", "Index", "badge"),
         ("Bookings", "Bookings", "Mine", "calendar"),
         ("My Membership", "Memberships", "Index", "badge"),
         ("My Bookings", "Bookings", "Mine", "calendar"),
         ("Family Members", "FamilyMembers", "Index", "user-plus"),
-        ("Profile", "Dashboard", "Profile", "user-circle")
+        ("Profile", "Dashboard", "Profile", "user-circle"),
+        ("Change Password", "Dashboard", "ChangePassword", "key")
     ];
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();

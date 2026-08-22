@@ -1,9 +1,11 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
+using SportsFacilities.Web.Data.Entities;
 using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Models.Dashboard;
 
@@ -14,7 +16,7 @@ namespace SportsFacilities.Web.Controllers;
 // application) are built.
 [Authorize(Policy = AuthPolicies.Customer)]
 [AppShell]
-public class DashboardController(ApplicationDbContext db) : Controller
+public class DashboardController(ApplicationDbContext db, IPasswordHasher<User> userPasswordHasher) : Controller
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -71,6 +73,40 @@ public class DashboardController(ApplicationDbContext db) : Controller
         });
     }
 
+    public async Task<IActionResult> Facilities()
+    {
+        var facilities = await db.Facilities
+            .Where(f => f.IsActive)
+            .Include(f => f.Listings)
+            .OrderBy(f => f.Name)
+            .ToListAsync();
+        return View(facilities);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> FacilityDetails(int id)
+    {
+        var facility = await db.Facilities
+            .Include(f => f.Listings)
+            .FirstOrDefaultAsync(f => f.Id == id && f.IsActive);
+
+        if (facility is null)
+        {
+            return NotFound();
+        }
+
+        var listingIds = facility.Listings.Select(l => l.Id).ToList();
+        var timeSlots = await db.ListingTimeSlots
+            .Where(t => listingIds.Contains(t.ListingId) && t.IsActive)
+            .OrderBy(t => t.StartTime)
+            .ToListAsync();
+        ViewBag.TimeSlotsByListingId = timeSlots
+            .GroupBy(t => t.ListingId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        return View(facility);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Profile(ProfileViewModel model)
@@ -100,5 +136,36 @@ public class DashboardController(ApplicationDbContext db) : Controller
 
         TempData["ProfileUpdated"] = true;
         return RedirectToAction(nameof(Profile));
+    }
+
+    [HttpGet]
+    public IActionResult ChangePassword() => View(new SportsFacilities.Web.Models.Account.ChangePasswordViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(SportsFacilities.Web.Models.Account.ChangePasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await db.Users.FindAsync(CurrentUserId);
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        if (userPasswordHasher.VerifyHashedPassword(user, user.PasswordHash, model.CurrentPassword) == PasswordVerificationResult.Failed)
+        {
+            ModelState.AddModelError(nameof(model.CurrentPassword), "Current password is incorrect.");
+            return View(model);
+        }
+
+        user.PasswordHash = userPasswordHasher.HashPassword(user, model.NewPassword);
+        await db.SaveChangesAsync();
+
+        TempData["PasswordChanged"] = true;
+        return RedirectToAction(nameof(Index));
     }
 }

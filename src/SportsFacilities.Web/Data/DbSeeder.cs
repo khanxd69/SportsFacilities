@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data.Entities;
-using SportsFacilities.Web.Services;
 
 namespace SportsFacilities.Web.Data;
 
@@ -13,30 +12,117 @@ public static class DbSeeder
 {
     public static void SeedDefaultSoSports(ApplicationDbContext db, ILogger logger)
     {
-        if (db.AdminAccounts.Any())
+        var hasher = new PasswordHasher<AdminAccount>();
+
+        var demoAccounts = new (string FullName, string Email, string Password, AdminRole Role)[]
+        {
+            ("Default S/O Sports", "sosports@example.com", "SoSports@123", AdminRole.SoSports),
+            ("Default Chief", "chief@example.com", "Chief@123", AdminRole.Chief),
+            ("Default Staff", "staff@example.com", "Staff@123", AdminRole.Staff)
+        };
+
+        var changed = false;
+
+        foreach (var (fullName, email, password, role) in demoAccounts)
+        {
+            var existing = db.AdminAccounts.FirstOrDefault(a => a.Email == email);
+            if (existing is not null)
+            {
+                // Update password hash if the account already exists (e.g. from a previous
+                // seed with a random password) so the fixed dev credentials always work.
+                var verification = hasher.VerifyHashedPassword(existing, existing.PasswordHash, password);
+                if (verification == PasswordVerificationResult.Failed)
+                {
+                    existing.PasswordHash = hasher.HashPassword(existing, password);
+                    existing.MustChangePassword = false;
+                    changed = true;
+                }
+                continue;
+            }
+
+            var admin = new AdminAccount
+            {
+                FullName = fullName,
+                Email = email,
+                Role = role,
+                PasswordHash = string.Empty,
+                MustChangePassword = false
+            };
+            admin.PasswordHash = hasher.HashPassword(admin, password);
+            db.AdminAccounts.Add(admin);
+            changed = true;
+
+            logger.LogWarning(
+                "[DEV SEED] Created default {Role} account — Email: {Email} | Password: {Password}",
+                role, email, password);
+        }
+
+        if (changed)
+        {
+            db.SaveChanges();
+        }
+    }
+
+    // Wires up Staff→Chief relationship and assigns the Chief to the first facility so the
+    // demo accounts have real data to work with when they log in. Idempotent — only runs
+    // when the relationships aren't already set.
+    public static void SeedDemoRelationships(ApplicationDbContext db)
+    {
+        var chief = db.AdminAccounts.FirstOrDefault(a => a.Role == AdminRole.Chief);
+        var staff = db.AdminAccounts.FirstOrDefault(a => a.Role == AdminRole.Staff);
+        if (chief is null || staff is null)
         {
             return;
         }
 
-        var password = CredentialGenerator.GeneratePassword();
-        var hasher = new PasswordHasher<AdminAccount>();
+        var changed = false;
 
-        var head = new AdminAccount
+        // Link Staff → Chief
+        if (staff.ChiefAdminId is null)
         {
-            FullName = "Default S/O Sports",
-            Email = "head@example.com",
-            Role = AdminRole.SoSports,
-            PasswordHash = string.Empty,
-            MustChangePassword = true
-        };
-        head.PasswordHash = hasher.HashPassword(head, password);
+            staff.ChiefAdminId = chief.Id;
+            changed = true;
+        }
 
-        db.AdminAccounts.Add(head);
-        db.SaveChanges();
+        // Assign Chief to the first facility (Gymnasium)
+        var gymnasium = db.Facilities.FirstOrDefault(f => f.Name == "Gymnasium");
+        if (gymnasium is not null && gymnasium.ChiefAccountId is null)
+        {
+            gymnasium.ChiefAccountId = chief.Id;
+            changed = true;
+        }
 
-        logger.LogWarning(
-            "[DEV SEED] Created default S/O Sports account — Email: {Email} | Password: {Password}",
-            head.Email, password);
+        // Assign Chief to Squash & Outdoor Sports too (both covered by Gymnasium Membership)
+        var squashOutdoor = db.Facilities.FirstOrDefault(f => f.Name == "Squash & Outdoor Sports");
+        if (squashOutdoor is not null && squashOutdoor.ChiefAccountId is null)
+        {
+            squashOutdoor.ChiefAccountId = chief.Id;
+            changed = true;
+        }
+
+        // Give Staff a couple of listing permissions under the Chief's facilities
+        if (!db.StaffListingPermissions.Any(p => p.StaffAdminId == staff.Id))
+        {
+            var listingsToAssign = db.Listings
+                .Where(l => l.Facility!.ChiefAccountId == chief.Id && (l.Name == "Badminton" || l.Name == "Basketball"))
+                .Select(l => l.Id)
+                .ToList();
+            foreach (var listingId in listingsToAssign)
+            {
+                db.StaffListingPermissions.Add(new StaffListingPermission
+                {
+                    StaffAdminId = staff.Id,
+                    ListingId = listingId,
+                    IsActive = true
+                });
+            }
+            changed = true;
+        }
+
+        if (changed)
+        {
+            db.SaveChanges();
+        }
     }
 
     // Not dev-only mock data — the 3 facilities and their listings are fixed, non-negotiable

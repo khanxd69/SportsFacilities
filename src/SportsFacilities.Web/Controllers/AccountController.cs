@@ -174,7 +174,12 @@ public class AccountController(
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 
-        return LocalRedirect(string.IsNullOrEmpty(returnUrl) || !Url.IsLocalUrl(returnUrl) ? "/" : returnUrl);
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl);
+        }
+
+        return RedirectToAction("Index", "Dashboard");
     }
 
     [HttpGet]
@@ -251,7 +256,12 @@ public class AccountController(
 
     [HttpGet]
     [Authorize(Policy = AuthPolicies.Admin)]
-    public IActionResult ChangePassword() => View(new ChangePasswordViewModel());
+    public IActionResult ChangePassword()
+    {
+        var role = Enum.Parse<AdminRole>(User.FindFirstValue(ClaimTypes.Role)!);
+        ViewData["AdminRole"] = role;
+        return View(new ChangePasswordViewModel());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]

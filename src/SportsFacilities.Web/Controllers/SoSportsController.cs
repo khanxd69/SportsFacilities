@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -376,6 +377,58 @@ public class SoSportsController(
             TodayRows = todayRows,
             MonthlyRows = monthlyRows
         });
+    }
+
+    public async Task<IActionResult> Staff()
+    {
+        ViewData["Title"] = "Staff";
+        ViewData["AdminRole"] = AdminRole.SoSports;
+
+        var staff = await db.AdminAccounts
+            .Where(a => a.Role == AdminRole.Staff)
+            .Include(a => a.ChiefAdmin)
+            .OrderBy(a => a.FullName)
+            .ToListAsync();
+        return View(staff);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteChief(int id)
+    {
+        var chief = await db.AdminAccounts.FirstOrDefaultAsync(a => a.Id == id && a.Role == AdminRole.Chief);
+        if (chief is null)
+        {
+            return NotFound();
+        }
+
+        var currentAdminId = int.Parse(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)!);
+        if (chief.Id == currentAdminId)
+        {
+            TempData["ReviewError"] = "You cannot delete your own account.";
+            return RedirectToAction(nameof(Chiefs));
+        }
+
+        // Unassign facility before deletion to avoid FK constraint issues
+        var facilities = await db.Facilities.Where(f => f.ChiefAccountId == chief.Id).ToListAsync();
+        foreach (var facility in facilities)
+        {
+            facility.ChiefAccountId = null;
+        }
+
+        // Unlink any staff reporting to this chief
+        var staff = await db.AdminAccounts.Where(a => a.ChiefAdminId == chief.Id).ToListAsync();
+        foreach (var s in staff)
+        {
+            s.ChiefAdminId = null;
+        }
+
+        db.AdminAccounts.Remove(chief);
+        await db.SaveChangesAsync();
+        await audit.LogAsync(User, "ChiefDeleted", "AdminAccount", chief.Id, previousState: chief.Email);
+
+        TempData["ReviewSuccess"] = $"{chief.FullName} has been removed.";
+        return RedirectToAction(nameof(Chiefs));
     }
 
     private async Task PopulateAvailableFacilitiesAsync()

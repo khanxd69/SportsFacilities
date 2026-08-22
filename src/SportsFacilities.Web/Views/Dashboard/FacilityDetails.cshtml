@@ -1,0 +1,59 @@
+@model SportsFacilities.Web.Data.Entities.Facility
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = Model.Name;
+    var membershipLabel = Model.CoveredByMembership == MembershipType.Gymnasium ? "Gymnasium Membership" : "Golf Membership";
+    var isBookable = Model.CoveredByMembership == MembershipType.Gymnasium;
+    var timeSlotsByListingId = (Dictionary<int, List<SportsFacilities.Web.Data.Entities.ListingTimeSlot>>)ViewBag.TimeSlotsByListingId;
+}
+
+<div class="app-page-header">
+    <a href="@Url.Action("Facilities", "Dashboard")" style="font-size:13px;color:var(--app-muted);text-decoration:none;">&larr; All Facilities</a>
+    <h1>@Model.Name</h1>
+    <p class="app-page-sub">@Model.Description &middot; Covered by @membershipLabel</p>
+</div>
+
+<div class="app-grid app-grid-even-3">
+    @foreach (var listing in Model.Listings.Where(l => l.IsActive).OrderBy(l => l.Name))
+    {
+        <div class="app-card">
+            <div style="border-radius:var(--app-radius-sm);overflow:hidden;aspect-ratio:4/3;background:rgba(255,255,255,0.04);margin-bottom:8px;">
+                <partial name="Components/_ImageGallery" model="@(new SportsFacilities.Web.Models.Components.ImageGalleryViewModel
+                    {
+                        Id = $"listing-gallery-{listing.Id}",
+                        ImageUrls = SportImageCatalog.Urls(listing.Name, 480, 320, 3),
+                        Alt = listing.Name
+                    })" />
+            </div>
+            <div class="app-card-label">@listing.Name</div>
+            @if (listing.Capacity is not null)
+            {
+                <p style="font-size:13px;color:var(--app-muted);margin:0 0 8px;">Capacity: @listing.Capacity per hourly slot</p>
+            }
+            else
+            {
+                <p style="font-size:13px;color:var(--app-muted);margin:0 0 8px;">Capacity information available at the facility.</p>
+            }
+            @if (isBookable)
+            {
+                <sf-button variant="primary" size="sm" href="@Url.Action("Create", "Bookings", new { listingId = listing.Id })">
+                    Book Now
+                </sf-button>
+            }
+            else
+            {
+                @if (timeSlotsByListingId.TryGetValue(listing.Id, out var slots) && slots.Count > 0)
+                {
+                    <p style="font-size:13px;color:var(--app-muted);margin:0 0 8px;">
+                        <strong>Available timings:</strong>
+                        @string.Join(", ", slots.Select(s => $"{s.StartTime:h:mm tt}–{s.EndTime:h:mm tt}"))
+                    </p>
+                }
+                @if (!string.IsNullOrWhiteSpace(listing.AccessInstructions))
+                {
+                    <p style="font-size:13px;color:var(--app-muted);margin:0;">@listing.AccessInstructions</p>
+                }
+            }
+        </div>
+    }
+</div>

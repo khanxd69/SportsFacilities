@@ -14,7 +14,7 @@
             ("Memberships", "SoSports", "Memberships", "badge"),
             ("Bookings", "SoSports", "Bookings", "calendar"),
             ("Chiefs", "SoSports", "Chiefs", "shield"),
-            ("Staff", null, null, "user-check"),
+            ("Staff", "SoSports", "Staff", "user-check"),
             ("Attendance", "SoSports", "Attendance", "clock"),
             ("Reports", "SoSports", "Reports", "bar-chart"),
             ("Audit Logs", "SoSports", "AuditLogs", "file-text")
@@ -22,25 +22,19 @@
         AdminRole.Chief =>
         [
             ("Dashboard", "Chief", "Index", "dashboard"),
-            ("My Facility", null, null, "building"),
+            ("My Facility", "Chief", "Facilities", "building"),
             ("Listings", "Chief", "Listings", "list"),
             ("Bookings", "Chief", "Bookings", "calendar"),
-            ("Memberships", null, null, "badge"),
+            ("Memberships", "Chief", "Memberships", "badge"),
             ("Applications", "Chief", "Applications", "clipboard"),
             ("Staff", "Chief", "Staff", "user-check"),
-            ("Staff Permissions", "Chief", "Staff", "user-check"),
             ("Attendance", "Chief", "Attendance", "clock")
         ],
         AdminRole.Staff =>
         [
             ("Dashboard", "Staff", "Index", "dashboard"),
-            ("Assigned Listings", "Staff", "Index", "list"),
-            ("Today's Bookings", "Staff", "Index", "calendar"),
-            ("Upcoming Bookings", null, null, "calendar"),
-            ("Create Booking", "Staff", "SearchMembers", "search"),
             ("Cash / Offline Booking", "Staff", "SearchMembers", "cash"),
-            ("Active Members", "Staff", "SearchMembers", "users"),
-            ("My Attendance", "Staff", "Index", "clock")
+            ("Active Members", "Staff", "ActiveMembers", "users")
         ],
         _ => []
     };

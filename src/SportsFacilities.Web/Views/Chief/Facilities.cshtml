@@ -1,0 +1,62 @@
+@model List<SportsFacilities.Web.Data.Entities.Facility>
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="app-page-header">
+    <h1>My Facilities</h1>
+    <p class="app-page-sub">Facilities you are responsible for managing.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="app-empty">No facilities assigned to you yet.</div>
+}
+else
+{
+    foreach (var facility in Model)
+    {
+        <sf-card title="@facility.Name">
+            <p class="mb-2">
+                <sf-status-badge status="@(facility.IsActive ? "Active" : "Inactive")" />
+                &middot; Covered by @(facility.CoveredByMembership == SportsFacilities.Web.Constants.MembershipType.Gymnasium ? "Gymnasium Membership" : "Golf Membership")
+            </p>
+            <p>@facility.Description</p>
+            @if (facility.Listings.Count == 0)
+            {
+                <div class="app-empty">No listings.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Listing</th>
+                                <th scope="col">Capacity</th>
+                                <th scope="col">Status</th>
+                                <th scope="col"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var listing in facility.Listings.OrderBy(l => l.Name))
+                            {
+                                <tr>
+                                    <td>@listing.Name</td>
+                                    <td>@(listing.Capacity?.ToString() ?? "Unlimited")</td>
+                                    <td><sf-status-badge status="@(listing.IsActive ? "Active" : "Inactive")" /></td>
+                                    <td>
+                                        <sf-button variant="outline-primary" size="sm" href="@Url.Action("EditListing", new { id = listing.Id })">
+                                            Edit
+                                        </sf-button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </sf-card>
+        <div class="mb-3"></div>
+    }
+}

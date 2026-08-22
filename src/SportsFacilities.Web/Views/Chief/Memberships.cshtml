@@ -1,0 +1,66 @@
+@model List<SportsFacilities.Web.Data.Entities.MembershipPlan>
+@{
+    Layout = "_AdminLayout";
+    var memberships = (List<SportsFacilities.Web.Data.Entities.Membership>)ViewBag.Memberships;
+}
+
+<div class="app-page-header">
+    <h1>Memberships</h1>
+    <p class="app-page-sub">Membership plans covering your facilities and active members.</p>
+</div>
+
+<div class="app-grid app-grid-even-2 mb-4">
+    @foreach (var plan in Model)
+    {
+        <sf-card title="@plan.Name">
+            <p class="mb-2">
+                <span style="font-size:13.5px;color:var(--app-muted);">PKR @plan.BasePrice.ToString("0.##") &middot; @plan.DurationMonths months</span>
+            </p>
+            <p style="font-size:13px;">@plan.Description</p>
+            @if (plan.RestrictedToCategory is not null)
+            {
+                <p style="font-size:12.5px;color:var(--app-muted);margin:0;">Eligibility: @plan.RestrictedToCategory.Value.DisplayName() only</p>
+            }
+            else
+            {
+                <p style="font-size:12.5px;color:var(--app-muted);margin:0;">Eligibility: All categories</p>
+            }
+        </sf-card>
+    }
+</div>
+
+<h2 class="app-section-label">Active Memberships</h2>
+@if (memberships.Count == 0)
+{
+    <div class="app-empty">No active memberships for your facilities yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Member ID</th>
+                    <th scope="col">Member</th>
+                    <th scope="col">Plan</th>
+                    <th scope="col">Start</th>
+                    <th scope="col">Expiry</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var membership in memberships)
+                {
+                    <tr>
+                        <td>@membership.MemberIdCode</td>
+                        <td>@membership.User?.FullName</td>
+                        <td>@membership.Plan?.Name</td>
+                        <td>@membership.StartDate.ToString("MMM d, yyyy")</td>
+                        <td>@(membership.ExpiryDate?.ToString("MMM d, yyyy") ?? "—")</td>
+                        <td><sf-status-badge status="@membership.Status.ToString()" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

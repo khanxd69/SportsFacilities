@@ -52,6 +52,7 @@ using (var scope = app.Services.CreateScope())
     DbSeeder.SeedDefaultTimeSlots(db);
     DbSeeder.SeedPlaceholderPricing(db);
     DbSeeder.SeedMembershipPlans(db);
+    DbSeeder.SeedDemoRelationships(db);
 }
 
 // Configure the HTTP request pipeline.

@@ -192,6 +192,31 @@ public class ChiefController(
         return View(staff);
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteStaff(int id)
+    {
+        var staff = await db.AdminAccounts
+            .FirstOrDefaultAsync(a => a.Id == id && a.Role == AdminRole.Staff && a.ChiefAdminId == CurrentChiefId);
+        if (staff is null)
+        {
+            return NotFound();
+        }
+
+        // Remove listing permissions first
+        var permissions = await db.StaffListingPermissions
+            .Where(p => p.StaffAdminId == staff.Id)
+            .ToListAsync();
+        db.StaffListingPermissions.RemoveRange(permissions);
+
+        db.AdminAccounts.Remove(staff);
+        await db.SaveChangesAsync();
+        await audit.LogAsync(User, "StaffDeleted", "AdminAccount", staff.Id, previousState: staff.Email);
+
+        TempData["ReviewSuccess"] = $"{staff.FullName} has been removed.";
+        return RedirectToAction(nameof(Staff));
+    }
+
     [HttpGet]
     public IActionResult CreateStaff()
     {
@@ -537,6 +562,47 @@ public class ChiefController(
 
         TempData["ReviewSuccess"] = $"{listing.Name} updated.";
         return RedirectToAction(nameof(Listings));
+    }
+
+    public async Task<IActionResult> Facilities()
+    {
+        ViewData["Title"] = "My Facilities";
+        ViewData["AdminRole"] = AdminRole.Chief;
+
+        var facilities = await db.Facilities
+            .Where(f => f.ChiefAccountId == CurrentChiefId)
+            .Include(f => f.Listings)
+            .OrderBy(f => f.Name)
+            .ToListAsync();
+        return View(facilities);
+    }
+
+    public async Task<IActionResult> Memberships()
+    {
+        ViewData["Title"] = "Memberships";
+        ViewData["AdminRole"] = AdminRole.Chief;
+
+        var facilityTypes = await db.Facilities
+            .Where(f => f.ChiefAccountId == CurrentChiefId)
+            .Select(f => f.CoveredByMembership)
+            .Distinct()
+            .ToListAsync();
+
+        var plans = await db.MembershipPlans
+            .Where(p => facilityTypes.Contains(p.Type))
+            .OrderBy(p => p.Name)
+            .ToListAsync();
+
+        var planIds = plans.Select(p => p.Id).ToList();
+        var memberships = await db.Memberships
+            .Include(m => m.User)
+            .Include(m => m.Plan)
+            .Where(m => planIds.Contains(m.PlanId))
+            .OrderByDescending(m => m.CreatedAt)
+            .ToListAsync();
+
+        ViewBag.Memberships = memberships;
+        return View(plans);
     }
 
     private IQueryable<Listing> GetOwnedListingsQuery() =>

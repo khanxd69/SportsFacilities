@@ -1,9 +1,45 @@
 @{
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        if (User.HasClaim("AccountType", "Admin"))
+        {
+            Layout = "_AdminLayout";
+        }
+        else
+        {
+            Layout = "_CustomerLayout";
+        }
+    }
     ViewData["Title"] = "Access Denied";
 }
-
 <div class="col-lg-6 mx-auto text-center">
     <h1 class="mb-3">Access Denied</h1>
     <p>Your account doesn't have permission to view that page.</p>
-    <sf-button variant="primary" href="@Url.Action("Index", "Home")">Back to Home</sf-button>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        if (User.HasClaim("AccountType", "Customer"))
+        {
+            <sf-button variant="primary" href="@Url.Action("Index", "Dashboard")">Back to Dashboard</sf-button>
+        }
+        else if (User.IsInRole(nameof(AdminRole.SoSports)))
+        {
+            <sf-button variant="primary" href="@Url.Action("Index", "SoSports")">Back to Dashboard</sf-button>
+        }
+        else if (User.IsInRole(nameof(AdminRole.Chief)))
+        {
+            <sf-button variant="primary" href="@Url.Action("Index", "Chief")">Back to Dashboard</sf-button>
+        }
+        else if (User.IsInRole(nameof(AdminRole.Staff)))
+        {
+            <sf-button variant="primary" href="@Url.Action("Index", "Staff")">Back to Dashboard</sf-button>
+        }
+        else
+        {
+            <sf-button variant="primary" href="@Url.Action("Index", "Home")">Back to Home</sf-button>
+        }
+    }
+    else
+    {
+        <sf-button variant="primary" href="@Url.Action("Index", "Home")">Back to Home</sf-button>
+    }
 </div>

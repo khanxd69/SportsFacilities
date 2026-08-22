@@ -4,7 +4,7 @@
     ViewData["Title"] = $"Sign Up — {categoryLabel}";
 }
 
-<div class="col-lg-6 mx-auto">
+<div style="max-width: 520px; margin: 0 auto;">
     <h1 class="text-center mb-4">Sign Up — @categoryLabel</h1>
 
     @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)

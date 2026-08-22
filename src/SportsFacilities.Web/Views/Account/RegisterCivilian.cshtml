@@ -3,7 +3,7 @@
     ViewData["Title"] = $"Sign Up — {CustomerCategory.Civilian.DisplayName()}";
 }
 
-<div class="col-lg-6 mx-auto">
+<div style="max-width: 520px; margin: 0 auto;">
     <h1 class="text-center mb-4">Sign Up — @CustomerCategory.Civilian.DisplayName()</h1>
 
     <form asp-action="RegisterCivilian" method="post">

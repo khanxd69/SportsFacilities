@@ -17,6 +17,7 @@ namespace SportsFacilities.Web.Controllers;
 // §33), and that admin tooling doesn't exist until Phase 12. An application created here can
 // never move past "Submitted" yet; that's expected, not a bug.
 [Authorize(Policy = AuthPolicies.Customer)]
+[AppShell]
 public class MembershipsController(ApplicationDbContext db, DocumentStorageService storage) : Controller
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -60,6 +61,54 @@ public class MembershipsController(ApplicationDbContext db, DocumentStorageServi
         }).ToList();
 
         return View(cards);
+    }
+
+    [HttpGet]
+    [AppShell]
+    public async Task<IActionResult> Details(int id)
+    {
+        var plan = await db.MembershipPlans.FindAsync(id);
+        if (plan is null || !plan.IsActive)
+        {
+            return NotFound();
+        }
+
+        var user = await db.Users.FindAsync(CurrentUserId);
+        var facilities = await db.Facilities
+            .Where(f => f.IsActive && f.CoveredByMembership == plan.Type)
+            .Include(f => f.Listings)
+            .OrderBy(f => f.Name)
+            .ToListAsync();
+
+        var existingApplication = await db.MembershipApplications
+            .Where(a => a.UserId == CurrentUserId && a.PlanId == plan.Id)
+            .OrderByDescending(a => a.SubmittedAt)
+            .FirstOrDefaultAsync();
+
+        var existingMembership = await db.Memberships
+            .Where(m => m.UserId == CurrentUserId && m.PlanId == plan.Id)
+            .FirstOrDefaultAsync();
+
+        Payment? latestPayment = null;
+        if (existingMembership is not null)
+        {
+            latestPayment = await db.Payments
+                .Where(p => p.ReferenceType == PaymentReferenceType.Membership && p.ReferenceId == existingMembership.Id)
+                .OrderByDescending(p => p.CreatedAt)
+                .FirstOrDefaultAsync();
+        }
+
+        var card = new PlanCardViewModel
+        {
+            Plan = plan,
+            IsEligible = plan.RestrictedToCategory is null || plan.RestrictedToCategory == user!.Category,
+            ExistingApplication = existingApplication,
+            ExistingMembership = existingMembership,
+            LatestPayment = latestPayment,
+            IncludedFacilities = facilities
+        };
+
+        return View(card);
     }
 
     [HttpGet]

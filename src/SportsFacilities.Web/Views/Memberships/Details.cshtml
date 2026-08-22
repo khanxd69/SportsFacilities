@@ -1,0 +1,125 @@
+@using SportsFacilities.Web.Constants
+@model SportsFacilities.Web.Models.Memberships.PlanCardViewModel
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = Model.Plan.Name;
+    var coverName = Model.Plan.Type == MembershipType.Golf ? "Golf" : "Gymnasium";
+}
+
+<div class="app-page-header">
+    <a href="@Url.Action("Index", "Memberships")" style="font-size:13px;color:var(--app-muted);text-decoration:none;">&larr; All Memberships</a>
+    <h1>@Model.Plan.Name</h1>
+    <p class="app-page-sub">@Model.Plan.Description</p>
+</div>
+
+<div class="app-grid app-grid-even-2">
+    <div class="app-card">
+        <div style="border-radius:var(--app-radius-sm);overflow:hidden;aspect-ratio:16/9;background:rgba(255,255,255,0.04);margin-bottom:12px;">
+            <img src="@SportImageCatalog.Url(coverName, 800, 450)" alt="@Model.Plan.Name"
+                 style="width:100%;height:100%;object-fit:cover;display:block;"
+                 onerror="this.onerror=null;this.src='/images/sports/fallback.svg'" />
+        </div>
+
+        <div class="app-card-label">Plan Details</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13.5px;margin-bottom:12px;">
+            <div>
+                <div style="color:var(--app-muted);margin-bottom:2px;">Price</div>
+                <div style="font-weight:600;">PKR @Model.Plan.BasePrice.ToString("0.##")</div>
+            </div>
+            <div>
+                <div style="color:var(--app-muted);margin-bottom:2px;">Duration</div>
+                <div style="font-weight:600;">@Model.Plan.DurationMonths months</div>
+            </div>
+            @if (Model.Plan.RestrictedToCategory is not null)
+            {
+                <div>
+                    <div style="color:var(--app-muted);margin-bottom:2px;">Eligibility</div>
+                    <div style="font-weight:600;">@Model.Plan.RestrictedToCategory.Value.DisplayName() only</div>
+                </div>
+            }
+            else
+            {
+                <div>
+                    <div style="color:var(--app-muted);margin-bottom:2px;">Eligibility</div>
+                    <div style="font-weight:600;">All categories</div>
+                </div>
+            }
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            @if (Model.ExistingMembership is not null)
+            {
+                <p class="mb-2">
+                    <sf-status-badge status="@Model.ExistingMembership.Status.ToString()" />
+                    — <strong>@Model.ExistingMembership.MemberIdCode</strong>
+                </p>
+                if (Model.ExistingMembership.Status == MembershipStatus.Pending && Model.LatestPayment is not null)
+                {
+                    if (Model.LatestPayment.Status == PaymentStatus.Pending)
+                    {
+                        <sf-button variant="primary" size="sm" href="@Url.Action("Pay", "Payments", new { id = Model.LatestPayment.Id })">
+                            Complete Payment (PKR @Model.Plan.BasePrice.ToString("0.##"))
+                        </sf-button>
+                    }
+                    else if (Model.LatestPayment.Status == PaymentStatus.Failed)
+                    {
+                        <form method="post" asp-controller="Payments" asp-action="RetryMembershipPayment" asp-route-membershipId="@Model.ExistingMembership.Id">
+                            <sf-button type="submit" variant="primary" size="sm">Retry Payment</sf-button>
+                        </form>
+                    }
+                }
+                else if (Model.ExistingMembership.IsFamilyEnabled)
+                {
+                    <sf-button variant="outline-primary" size="sm" href="@Url.Action("Index", "FamilyMembers")">
+                        Manage Family Members
+                    </sf-button>
+                }
+            }
+            else if (Model.ExistingApplication is not null)
+            {
+                <p class="mb-2">
+                    Application status: <sf-status-badge status="@Model.ExistingApplication.Status.ToString()" />
+                </p>
+                <sf-button variant="outline-primary" size="sm" href="@Url.Action("MyApplications")">
+                    View My Applications
+                </sf-button>
+            }
+            else if (Model.IsEligible)
+            {
+                <sf-button variant="primary" size="sm" href="@Url.Action("Apply", new { planId = Model.Plan.Id })">
+                    Apply Now
+                </sf-button>
+            }
+            else
+            {
+                <p style="font-size:12.5px;color:var(--app-muted);margin:0;">Not available for your account category.</p>
+            }
+        </div>
+    </div>
+
+    <div class="app-card">
+        <div class="app-card-label">Included Facilities & Amenities</div>
+        @if (Model.IncludedFacilities.Count == 0)
+        {
+            <div class="app-empty">No facilities currently included in this plan.</div>
+        }
+        else
+        {
+            @foreach (var facility in Model.IncludedFacilities)
+            {
+                <h6 style="margin:16px 0 8px;font-size:14px;">@facility.Name</h6>
+                <p style="font-size:12.5px;color:var(--app-muted);margin:0 0 8px;">@facility.Description</p>
+                <div class="modal-amenity-grid">
+                    @foreach (var listing in facility.Listings.Where(l => l.IsActive).OrderBy(l => l.Name))
+                    {
+                        <div class="modal-amenity-item">
+                            <img src="@SportImageCatalog.Url(listing.Name, 200, 150)" alt="@listing.Name"
+                                 onerror="this.onerror=null;this.src='/images/sports/fallback.svg'" />
+                            <span>@listing.Name</span>
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
