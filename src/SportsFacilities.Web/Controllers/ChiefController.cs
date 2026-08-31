@@ -259,10 +259,7 @@ public class ChiefController(
             $"Hello {staff.FullName},\n\nYou've been added as Staff.\nEmail: {staff.Email}\nTemporary password: {password}\n\nYou'll be asked to set a new password on first login.");
 
         TempData["StaffCreatedEmail"] = staff.Email;
-        if (environment.IsDevelopment())
-        {
-            TempData["DevPassword"] = password;
-        }
+        TempData["DevPassword"] = password;
         return RedirectToAction(nameof(StaffCreated), new { id = staff.Id });
     }
 

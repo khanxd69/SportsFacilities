@@ -47,6 +47,8 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    db.Database.Migrate();
+
     DbSeeder.SeedDefaultSoSports(db, logger);
     DbSeeder.SeedFacilitiesAndListings(db);
     DbSeeder.SeedDefaultTimeSlots(db);

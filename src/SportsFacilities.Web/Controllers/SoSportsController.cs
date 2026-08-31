@@ -153,10 +153,7 @@ public class SoSportsController(
 
         TempData["ChiefCreatedEmail"] = chief.Email;
         TempData["ChiefCreatedFacility"] = facility.Name;
-        if (environment.IsDevelopment())
-        {
-            TempData["DevPassword"] = password;
-        }
+        TempData["DevPassword"] = password;
         return RedirectToAction(nameof(ChiefCreated));
     }
 

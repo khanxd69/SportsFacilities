@@ -74,10 +74,7 @@ public class AccountController(
             $"Hello {user.FullName},\n\nYour account has been created.\nEmail: {user.Email}\nPassword: {password}\n\nPlease log in and keep these credentials safe.");
 
         TempData["RegisteredEmail"] = user.Email;
-        if (environment.IsDevelopment())
-        {
-            TempData["DevPassword"] = password;
-        }
+        TempData["DevPassword"] = password;
         return RedirectToAction(nameof(RegistrationConfirmation));
     }
 
@@ -116,10 +113,7 @@ public class AccountController(
             $"Hello {user.FullName},\n\nYour account has been created.\nEmail: {user.Email}\nPassword: {password}\n\nPlease log in and keep these credentials safe.");
 
         TempData["RegisteredEmail"] = user.Email;
-        if (environment.IsDevelopment())
-        {
-            TempData["DevPassword"] = password;
-        }
+        TempData["DevPassword"] = password;
         return RedirectToAction(nameof(RegistrationConfirmation));
     }
 
