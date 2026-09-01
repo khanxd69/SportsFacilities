@@ -2,36 +2,38 @@
     ViewData["Title"] = "Sign Up";
 }
 
-<div style="max-width: 900px; margin: 0 auto;">
-    <h1 class="text-center mb-2">Sign Up</h1>
-    <p class="text-center text-body-secondary mb-4">Choose the account type that matches you.</p>
+<div class="auth-page">
+    <div class="auth-card auth-card-wide">
+        <h1>Sign Up</h1>
+        <p class="auth-sub">Choose the account type that matches you.</p>
 
-    <div class="row row-cols-1 row-cols-md-3 g-3">
-        <div class="col">
-            <sf-card title="@CustomerCategory.CpoSailor.DisplayName()" subtitle="Full facility access">
-                <p>For serving CPOs and Sailors. Eligible for family membership.</p>
-                <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.CpoSailor })">
-                    Continue
-                </sf-button>
-            </sf-card>
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            <div class="col">
+                <sf-card title="@CustomerCategory.CpoSailor.DisplayName()" subtitle="Full facility access">
+                    <p>For serving CPOs and Sailors. Eligible for family membership.</p>
+                    <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.CpoSailor })">
+                        Continue
+                    </sf-button>
+                </sf-card>
+            </div>
+            <div class="col">
+                <sf-card title="@CustomerCategory.Officer.DisplayName()" subtitle="Full facility access">
+                    <p>For serving and retired Officers. Eligible for family membership.</p>
+                    <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.Officer })">
+                        Continue
+                    </sf-button>
+                </sf-card>
+            </div>
+            <div class="col">
+                <sf-card title="@CustomerCategory.Civilian.DisplayName()" subtitle="Open to everyone">
+                    <p>For everyone outside the organization. No family membership; can book with or without membership.</p>
+                    <sf-button variant="primary" href="@Url.Action("RegisterCivilian")">Continue</sf-button>
+                </sf-card>
+            </div>
         </div>
-        <div class="col">
-            <sf-card title="@CustomerCategory.Officer.DisplayName()" subtitle="Full facility access">
-                <p>For serving and retired Officers. Eligible for family membership.</p>
-                <sf-button variant="primary" href="@Url.Action("RegisterStudent", new { category = CustomerCategory.Officer })">
-                    Continue
-                </sf-button>
-            </sf-card>
-        </div>
-        <div class="col">
-            <sf-card title="@CustomerCategory.Civilian.DisplayName()" subtitle="Open to everyone">
-                <p>For everyone outside the organization. No family membership; can book with or without membership.</p>
-                <sf-button variant="primary" href="@Url.Action("RegisterCivilian")">Continue</sf-button>
-            </sf-card>
+
+        <div class="auth-foot">
+            Already have an account? <a asp-action="Login">Log in</a>
         </div>
     </div>
-
-    <p class="text-center mt-4">
-        Already have an account? <a asp-action="Login">Log in</a>
-    </p>
 </div>

@@ -3,21 +3,23 @@
     string? devPassword = ViewBag.DevPassword;
 }
 
-<div class="col-lg-6 mx-auto text-center">
-    <h1 class="mb-3">Check Your Email</h1>
-    <p>
-        Your account has been created. We've sent your login credentials to
-        <strong>@ViewBag.Email</strong>.
-    </p>
+<div class="auth-page">
+    <div class="auth-card text-center">
+        <h1>Check Your Email</h1>
+        <p class="auth-sub">
+            Your account has been created. We've sent your login credentials to
+            <strong>@ViewBag.Email</strong>.
+        </p>
 
-    @if (!string.IsNullOrEmpty(devPassword))
-    {
-        <div class="alert alert-warning text-start mt-4">
-            <strong>Your temporary password</strong> — please save this now; it will not be
-            shown again:
-            <div class="mt-2"><code>@devPassword</code></div>
-        </div>
-    }
+        @if (!string.IsNullOrEmpty(devPassword))
+        {
+            <div class="alert alert-warning text-start mt-4">
+                <strong>Your temporary password</strong> — please save this now; it will not be
+                shown again:
+                <div class="mt-2"><code>@devPassword</code></div>
+            </div>
+        }
 
-    <sf-button variant="primary" href="@Url.Action("Login")">Go to Login</sf-button>
+        <sf-button variant="primary" href="@Url.Action("Login")">Go to Login</sf-button>
+    </div>
 </div>

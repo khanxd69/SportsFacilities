@@ -242,23 +242,26 @@ h1, h2, h3, .display {
   inset: 0;
   background: linear-gradient(165deg, $navy-deep 0%, $navy 55%, $navy-mid 100%);
 }
+// Content is compact and centered so the Register/Sign In CTAs fit inside the first
+// viewport on normal desktop and smaller laptop screens — the hero never outgrows the
+// available height on its own, and if it ever does it scrolls rather than clipping.
 .hero-recruit .hero-content {
   position: relative;
   z-index: 2;
   max-width: 720px;
-  padding: 32px 24px;
+  padding: 40px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   color: #fff;
 }
 .hero-recruit .hero-crest {
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   perspective: 900px;
 }
 .hero-recruit .hero-crest img {
-  width: clamp(80px, 12vw, 160px);
-  height: clamp(80px, 12vw, 160px);
+  width: clamp(70px, 11vw, 128px);
+  height: clamp(70px, 11vw, 128px);
   filter: drop-shadow(0 10px 34px rgba(0, 0, 0, 0.4));
   animation: crest-spin-3d 22s linear infinite;
   transform-style: preserve-3d;
@@ -273,38 +276,39 @@ h1, h2, h3, .display {
   }
 }
 .hero-recruit .hero-ar {
-  font-size: clamp(22px, 3vw, 28px);
+  font-size: clamp(20px, 2.6vw, 26px);
   color: $gold-soft;
-  margin-bottom: 6px;
-  line-height: 1.5;
+  margin-bottom: 4px;
+  line-height: 1.4;
 }
 .hero-recruit .hero-ar-en {
-  font-size: 12px;
-  letter-spacing: 1px;
+  font-size: 11.5px;
+  letter-spacing: 0.8px;
   color: #a9b6d6;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
   max-width: 480px;
+  line-height: 1.5;
 }
 .hero-recruit .hero-divider {
-  width: 48px;
+  width: 44px;
   height: 2px;
   background: rgba($gold, 0.4);
   border: none;
-  margin: 0 auto 18px;
+  margin: 0 auto 12px;
 }
 .hero-recruit h1 {
-  font-size: clamp(2rem, 1.5rem + 2.5vw, 3.4rem);
+  font-size: clamp(1.8rem, 1.3rem + 2vw, 3rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
-  margin: 14px 0 14px;
+  margin: 6px 0 10px;
   color: #fff;
 }
 .hero-recruit .hero-lead {
   color: #c3cfe6;
-  font-size: 16px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.55;
   max-width: 540px;
-  margin: 0 auto 32px;
+  margin: 0 auto 20px;
 }
 .hero-ctas {
   display: flex;
@@ -312,19 +316,34 @@ h1, h2, h3, .display {
   flex-wrap: wrap;
   justify-content: center;
 }
-@media (max-width: 575px) {
+@media (max-width: 767px) {
   .hero-recruit {
     min-height: auto;
-    padding: 60px 0 48px;
+    padding: 52px 0 44px;
   }
   .hero-recruit .hero-content {
     padding: 24px 20px;
   }
-  .hero-recruit .hero-ar {
-    font-size: 20px;
+  .hero-recruit .hero-crest img {
+    width: 96px;
+    height: 96px;
+  }
+}
+@media (max-height: 720px) and (min-width: 992px) {
+  // Shorter laptop viewports: tighten further so the primary CTAs stay above the fold.
+  .hero-recruit .hero-crest {
+    margin-bottom: 6px;
+  }
+  .hero-recruit .hero-crest img {
+    width: 92px;
+    height: 92px;
   }
   .hero-recruit .hero-lead {
-    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .hero-ctas .btn {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
   }
 }
 
@@ -1004,6 +1023,80 @@ body > .container {
 }
 .password-toggle-btn.is-visible .icon-eye-off {
   display: block;
+}
+
+// ---------------------------------------------------------------------------
+// Public account / auth pages (Login, AdminLogin, Register, RegistrationConfirmation).
+// They render inside _Layout's Bootstrap .container, so this wrapper escapes that gutter,
+// stretches to the available viewport height beneath the sticky navbar, and vertically
+// centers a polished card — instead of each form looking like a squeezed column pinned to
+// the top of an empty page. The card keeps a reasonable width; the page itself uses the
+// full viewport.
+// ---------------------------------------------------------------------------
+.auth-page {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  min-height: calc(100vh - 60px);
+  min-height: calc(100dvh - 60px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgba($navy-mid, 0.18), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba($gold, 0.14), transparent 55%),
+    $bg;
+}
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: $card;
+  border: 1px solid $line;
+  border-top: 3px solid $gold;
+  border-radius: 18px;
+  box-shadow: 0 22px 48px -22px rgba($navy-deep, 0.35);
+  padding: 40px 38px 34px;
+}
+.auth-card.auth-card-wide {
+  max-width: 900px;
+}
+.auth-card h1 {
+  font-size: 28px;
+  color: $navy-deep;
+  text-align: center;
+  margin: 0 0 6px;
+}
+.auth-card .auth-sub {
+  text-align: center;
+  color: $muted;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 26px;
+}
+.auth-card .auth-foot {
+  margin-top: 24px;
+  text-align: center;
+  color: $muted;
+  font-size: 13px;
+}
+.auth-card .auth-foot a {
+  font-weight: 600;
+}
+.auth-card form .btn {
+  width: 100%;
+  margin-top: 6px;
+}
+@media (max-width: 575px) {
+  .auth-page {
+    min-height: auto;
+    padding: 36px 16px;
+    align-items: flex-start;
+  }
+  .auth-card {
+    padding: 30px 22px 26px;
+    border-radius: 14px;
+  }
 }
 
 // ---------------------------------------------------------------------------

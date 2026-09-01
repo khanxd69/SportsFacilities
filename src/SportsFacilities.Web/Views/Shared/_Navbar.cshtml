@@ -3,13 +3,25 @@
     // accounts (S/O Sports/Chief/Staff) get a link to their own dashboard instead,
     // since none of the customer-facing pages apply to them.
     var isAdmin = User.HasClaim("AccountType", "Admin");
-    var adminHomeController = User.IsInRole(nameof(AdminRole.SoSports)) ? "SoSports"
-        : User.IsInRole(nameof(AdminRole.Chief)) ? "Chief"
-        : "Staff";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+
+    // Brand/logo + "Home" navigation destination: anonymous visitors get the public
+    // landing page; authenticated users get their role's dashboard. Same mapping as
+    // AccountController.RedirectToRoleHome and Account/AccessDenied.cshtml, so logged-in
+    // users never bounce back onto the public signup/login landing page.
+    var homeController = "Home";
+    if (isAuthenticated)
+    {
+        homeController = isAdmin
+            ? User.IsInRole(nameof(AdminRole.SoSports)) ? "SoSports"
+                : User.IsInRole(nameof(AdminRole.Chief)) ? "Chief"
+                : "Staff"
+            : "Dashboard";
+    }
 }
 <nav class="navbar navbar-expand-sm navbar-dark site-header">
     <div class="container-fluid">
-        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+        <a class="navbar-brand" asp-controller="@homeController" asp-action="Index">
             <img src="~/images/logo-white.png" alt="" class="brand-crest" />
             <span>
                 <span class="brand-1 d-block">NAVAL SPORTS FACILITIES</span>
@@ -25,7 +37,7 @@
                 @if (!isAdmin)
                 {
                     <li class="nav-item">
-                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        <a class="nav-link" asp-controller="@homeController" asp-action="Index">Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" asp-controller="Facilities" asp-action="Index">Facilities</a>
@@ -40,7 +52,7 @@
                 else
                 {
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="@adminHomeController" asp-action="Index">Dashboard</a>
+                        <a class="nav-link" asp-controller="@homeController" asp-action="Index">Dashboard</a>
                     </li>
                 }
             </ul>

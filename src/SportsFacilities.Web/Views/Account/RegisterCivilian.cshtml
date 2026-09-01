@@ -3,27 +3,29 @@
     ViewData["Title"] = $"Sign Up — {CustomerCategory.Civilian.DisplayName()}";
 }
 
-<div style="max-width: 520px; margin: 0 auto;">
-    <h1 class="text-center mb-4">Sign Up — @CustomerCategory.Civilian.DisplayName()</h1>
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Sign Up — @CustomerCategory.Civilian.DisplayName()</h1>
 
-    <form asp-action="RegisterCivilian" method="post">
-        <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
-                  error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+        <form asp-action="RegisterCivilian" method="post">
+            <sf-input name="FullName" label="Full Name" value="@Model.FullName" required="true"
+                      error-message="@ViewData.ModelState[nameof(Model.FullName)]?.Errors.FirstOrDefault()?.ErrorMessage" />
 
-        <sf-input name="Email" label="Email Address" type="email" value="@Model.Email" required="true"
-                  error-message="@ViewData.ModelState[nameof(Model.Email)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+            <sf-input name="Email" label="Email Address" type="email" value="@Model.Email" required="true"
+                      error-message="@ViewData.ModelState[nameof(Model.Email)]?.Errors.FirstOrDefault()?.ErrorMessage" />
 
-        <sf-input name="PhoneNumber" label="Phone Number" type="tel" value="@Model.PhoneNumber" required="true"
-                  error-message="@ViewData.ModelState[nameof(Model.PhoneNumber)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+            <sf-input name="PhoneNumber" label="Phone Number" type="tel" value="@Model.PhoneNumber" required="true"
+                      error-message="@ViewData.ModelState[nameof(Model.PhoneNumber)]?.Errors.FirstOrDefault()?.ErrorMessage" />
 
-        <p class="text-body-secondary small">
-            You won't set a password here — after signing up, we generate your login credentials and email them to you.
-        </p>
+            <p class="auth-sub" style="margin: 18px 0 6px; text-align: left;">
+                You won't set a password here — after signing up, we generate your login credentials and email them to you.
+            </p>
 
-        <sf-button type="submit" variant="primary">Create Account</sf-button>
-    </form>
+            <sf-button type="submit" variant="primary">Create Account</sf-button>
+        </form>
 
-    <p class="text-center mt-4">
-        Already have an account? <a asp-action="Login">Log in</a>
-    </p>
+        <div class="auth-foot">
+            Already have an account? <a asp-action="Login">Log in</a>
+        </div>
+    </div>
 </div>

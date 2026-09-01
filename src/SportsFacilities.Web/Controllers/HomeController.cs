@@ -10,8 +10,23 @@ namespace SportsFacilities.Web.Controllers;
 
 public class HomeController(ApplicationDbContext db) : Controller
 {
+    // The public landing page doubles as the auth-boundary checkpoint: Chrome's back/forward
+    // cache can otherwise restore a stale anonymous landing page without a fresh server request,
+    // letting an authenticated user "remain" on the public page after pressing Back. Marking it
+    // no-store forces a real request so the authenticated redirect below always runs. Same pattern
+    // as the Error() action in this controller.
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Index()
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return User.HasClaim("AccountType", "Admin")
+                ? User.IsInRole(nameof(AdminRole.SoSports)) ? RedirectToAction("Index", "SoSports")
+                    : User.IsInRole(nameof(AdminRole.Chief)) ? RedirectToAction("Index", "Chief")
+                    : RedirectToAction("Index", "Staff")
+                : RedirectToAction("Index", "Dashboard");
+        }
+
         var facilities = await db.Facilities
             .Where(f => f.IsActive)
             .Include(f => f.Listings)

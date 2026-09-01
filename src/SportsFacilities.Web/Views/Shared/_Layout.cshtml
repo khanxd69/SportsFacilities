@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="~/dist/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SportsFacilities.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body data-bfcache-auth="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Home") && string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Index"))">
     <header>
         <partial name="_Navbar" />
     </header>

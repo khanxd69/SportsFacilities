@@ -3,34 +3,37 @@
     ViewData["Title"] = "Log In";
 }
 
-<div style="max-width: 460px; margin: 0 auto;">
-    <h1 class="text-center mb-4">Log In</h1>
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Log In</h1>
+        <p class="auth-sub">Access your Naval Sports Facilities account.</p>
 
-    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
-    {
-        <div class="alert alert-danger">
-            @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
-            {
-                <div>@error.ErrorMessage</div>
-            }
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+        {
+            <div class="alert alert-danger">
+                @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+            <sf-input name="Email" label="Email Address" type="email" value="@Model.Email" required="true"
+                      error-message="@ViewData.ModelState[nameof(Model.Email)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+            <sf-input name="Password" label="Password" type="password" required="true"
+                      error-message="@ViewData.ModelState[nameof(Model.Password)]?.Errors.FirstOrDefault()?.ErrorMessage" />
+
+            <sf-button type="submit" variant="primary">Log In</sf-button>
+        </form>
+
+        <div class="d-flex justify-content-between mt-3">
+            <a asp-action="Register">Sign up</a>
+            <a asp-action="ForgotPassword">Forgot password?</a>
         </div>
-    }
-
-    <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
-        <sf-input name="Email" label="Email Address" type="email" value="@Model.Email" required="true"
-                  error-message="@ViewData.ModelState[nameof(Model.Email)]?.Errors.FirstOrDefault()?.ErrorMessage" />
-
-        <sf-input name="Password" label="Password" type="password" required="true"
-                  error-message="@ViewData.ModelState[nameof(Model.Password)]?.Errors.FirstOrDefault()?.ErrorMessage" />
-
-        <sf-button type="submit" variant="primary">Log In</sf-button>
-    </form>
-
-    <div class="d-flex justify-content-between mt-3">
-        <a asp-action="Register">Sign up</a>
-        <a asp-action="ForgotPassword">Forgot password?</a>
+        <div class="auth-foot">
+            <a asp-action="AdminLogin">Administration Login</a>
+        </div>
     </div>
-    <p class="text-center mt-3">
-        <a asp-action="AdminLogin">Administration Login</a>
-    </p>
 </div>

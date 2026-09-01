@@ -41,7 +41,30 @@ function initImageGalleries() {
   });
 }
 
+// Chrome's back button can restore the public landing page from the back/forward cache
+// (bfcache) without a fresh server request — modern Chrome even allows this for pages
+// marked Cache-Control: no-store (see the CacheControlNoStoreEnterBackForwardCache feature).
+// When that happens, HomeController's authenticated redirect never runs, so an authenticated
+// user can be left sitting on the public landing page. The spec-defined hook for a bfcache
+// restore is the `pageshow` event's `persisted` flag; forced here only on the pages that must
+// never be shown stale to an authenticated user (the public Home landing), scoped via the
+// data-bfcache-auth attribute MVC emits on <body>. A simple reload re-runs the server-side
+// Home routing, which redirects logged-in users to their role dashboard. No-op otherwise.
+function initBFCacheAuthGuard() {
+  if (!document.body || document.body.getAttribute("data-bfcache-auth") !== "true") return;
+  window.addEventListener(
+    "pageshow",
+    (event) => {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    },
+    { once: false }
+  );
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPasswordToggles();
   initImageGalleries();
+  initBFCacheAuthGuard();
 });
