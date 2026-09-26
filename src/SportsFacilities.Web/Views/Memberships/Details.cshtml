@@ -110,7 +110,7 @@
                 <h6 style="margin:16px 0 8px;font-size:14px;">@facility.Name</h6>
                 <p style="font-size:12.5px;color:var(--app-muted);margin:0 0 8px;">@facility.Description</p>
                 <div class="modal-amenity-grid">
-                    @foreach (var listing in facility.Listings.Where(l => l.IsActive).OrderBy(l => l.Name))
+                    @foreach (var listing in facility.UniqueListings.Where(l => l.IsActive).OrderBy(l => l.Name))
                     {
                         <div class="modal-amenity-item">
                             <img src="@SportImageCatalog.Url(listing.Name, 200, 150)" alt="@listing.Name"

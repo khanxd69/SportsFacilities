@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" role="img">
+  <defs>
+<linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ded0"/><stop offset="1" stop-color="#cfc4b0"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8fc4"/><stop offset="1" stop-color="#0b5a86"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000814" stop-opacity="0.5" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#deck)" />
+  <g stroke="#b9ad97" stroke-width="2" opacity="0.6">
+    <line x1="0" y1="110" x2="640" y2="110" /><line x1="0" y1="380" x2="640" y2="380" />
+    <line x1="60" y1="0" x2="60" y2="480" /><line x1="580" y1="0" x2="580" y2="480" />
+  </g>
+  <rect x="70" y="118" width="500" height="252" rx="12" fill="#f4f1ea" />
+  <rect x="84" y="132" width="472" height="224" rx="8" fill="url(#water)" />
+  <g fill="#08324a" opacity="0.45">
+    <rect x="120" y="186" width="64" height="7" rx="3" /><rect x="450" y="186" width="64" height="7" rx="3" />
+    <rect x="120" y="240" width="64" height="7" rx="3" /><rect x="450" y="240" width="64" height="7" rx="3" />
+    <rect x="120" y="294" width="64" height="7" rx="3" /><rect x="450" y="294" width="64" height="7" rx="3" />
+  </g>
+  <g stroke="#f8fafc" stroke-width="7" stroke-dasharray="15 12" opacity="0.92" stroke-linecap="round">
+    <line x1="86" y1="155" x2="554" y2="155" /><line x1="86" y1="200" x2="554" y2="200" />
+    <line x1="86" y1="245" x2="554" y2="245" /><line x1="86" y1="290" x2="554" y2="290" />
+    <line x1="86" y1="335" x2="554" y2="335" />
+  </g>
+  <g fill="#f8fafc">
+    <rect x="126" y="392" width="40" height="26" rx="5" /><rect x="242" y="392" width="40" height="26" rx="5" />
+    <rect x="358" y="392" width="40" height="26" rx="5" /><rect x="474" y="392" width="40" height="26" rx="5" />
+  </g>
+  <g fill="#0b3a52" opacity="0.8">
+    <rect x="134" y="386" width="24" height="8" rx="3" /><rect x="250" y="386" width="24" height="8" rx="3" />
+    <rect x="366" y="386" width="24" height="8" rx="3" /><rect x="482" y="386" width="24" height="8" rx="3" />
+  </g>
+  <rect x="0" y="0" width="640" height="480" fill="url(#vig)" />
+</svg>

@@ -1,0 +1,44 @@
+@model List<SportsFacilities.Web.Data.Entities.Membership>
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = "My Membership";
+}
+
+<div class="app-page-header">
+    <h1>My Membership</h1>
+    <p class="app-page-sub">The memberships currently linked to your account.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="app-empty">You don't have any active memberships yet.</div>
+    <sf-button variant="primary" href="@Url.Action("Index")">Explore Memberships</sf-button>
+}
+else
+{
+    <div class="app-grid app-grid-even-2">
+        @foreach (var membership in Model)
+        {
+            <sf-card title="@membership.Plan?.Name" subtitle="@membership.Plan?.Description">
+                <p class="mb-2">
+                    <sf-status-badge status="@membership.Status.ToString()" />
+                </p>
+
+                <div class="app-detail-list">
+                    <div class="app-detail-row">
+                        <span class="app-detail-label">Member ID</span>
+                        <span class="app-detail-value">@membership.MemberIdCode</span>
+                    </div>
+                    <div class="app-detail-row">
+                        <span class="app-detail-label">Start Date</span>
+                        <span class="app-detail-value">@membership.StartDate.ToString("MMM d, yyyy")</span>
+                    </div>
+                    <div class="app-detail-row">
+                        <span class="app-detail-label">Expiry Date</span>
+                        <span class="app-detail-value">@(membership.ExpiryDate?.ToString("MMM d, yyyy") ?? "—")</span>
+                    </div>
+                </div>
+            </sf-card>
+        }
+    </div>
+}

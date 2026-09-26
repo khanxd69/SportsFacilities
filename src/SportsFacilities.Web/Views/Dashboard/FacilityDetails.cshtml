@@ -14,7 +14,7 @@
 </div>
 
 <div class="app-grid app-grid-even-3">
-    @foreach (var listing in Model.Listings.Where(l => l.IsActive).OrderBy(l => l.Name))
+    @foreach (var listing in Model.UniqueListings.Where(l => l.IsActive).OrderBy(l => l.Name))
     {
         <div class="app-card">
             <div style="border-radius:var(--app-radius-sm);overflow:hidden;aspect-ratio:4/3;background:rgba(255,255,255,0.04);margin-bottom:8px;">

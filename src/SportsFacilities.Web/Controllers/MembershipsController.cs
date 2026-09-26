@@ -187,6 +187,22 @@ public class MembershipsController(ApplicationDbContext db, DocumentStorageServi
         return View(applications);
     }
 
+    // "My Membership" as its own page: only the Membership rows belonging to the signed-in
+    // customer, never the available plans (that's Index). Memberships themselves are created by
+    // Chief approval, so this page can legitimately be empty for a customer who has only
+    // applied — hence the empty state pointing back at Index.
+    [AppShell]
+    public async Task<IActionResult> MyMembership()
+    {
+        var memberships = await db.Memberships
+            .Include(m => m.Plan)
+            .Where(m => m.UserId == CurrentUserId)
+            .OrderByDescending(m => m.CreatedAt)
+            .ThenByDescending(m => m.Id)
+            .ToListAsync();
+        return View(memberships);
+    }
+
     private async Task<(MembershipPlan? Plan, string? Error)> ValidateEligibilityAsync(int planId)
     {
         var plan = await db.MembershipPlans.FindAsync(planId);

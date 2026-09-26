@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" role="img">
+  <defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2454"/><stop offset="1" stop-color="#1b3c7d"/></linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7a3f"/><stop offset="1" stop-color="#276a35"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000814" stop-opacity="0.5" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#wall)" />
+  <rect x="20" y="80" width="600" height="320" fill="url(#field)" />
+  <g fill="#ffffff" opacity="0.05">
+    <ellipse cx="180" cy="240" rx="150" ry="160" /><ellipse cx="460" cy="240" rx="150" ry="160" />
+  </g>
+  <ellipse cx="320" cy="240" rx="288" ry="152" fill="none" stroke="#f8fafc" stroke-width="4" stroke-dasharray="12 9" opacity="0.65" />
+  <rect x="272" y="108" width="96" height="264" fill="#b99a6b" />
+  <line x1="272" y1="148" x2="368" y2="148" stroke="#f8fafc" stroke-width="3" />
+  <line x1="272" y1="332" x2="368" y2="332" stroke="#f8fafc" stroke-width="3" />
+  <g fill="#f8fafc">
+    <rect x="298" y="122" width="7" height="26" rx="2" /><rect x="313" y="122" width="7" height="26" rx="2" /><rect x="328" y="122" width="7" height="26" rx="2" />
+    <rect x="298" y="118" width="37" height="5" rx="2" />
+    <rect x="298" y="332" width="7" height="26" rx="2" /><rect x="313" y="332" width="7" height="26" rx="2" /><rect x="328" y="332" width="7" height="26" rx="2" />
+    <rect x="298" y="358" width="37" height="5" rx="2" />
+  </g>
+  <circle cx="196" cy="196" r="7" fill="#c0392b" stroke="#7b241c" stroke-width="1.6" />
+  <circle cx="452" cy="286" r="7" fill="#c0392b" stroke="#7b241c" stroke-width="1.6" />
+  <rect x="0" y="0" width="640" height="480" fill="url(#vig)" />
+</svg>

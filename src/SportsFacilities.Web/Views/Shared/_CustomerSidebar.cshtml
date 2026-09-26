@@ -1,15 +1,15 @@
 @{
     // Customer dashboard sidebar (Dev-Docs §50, plus Family Members per §6A.4), restyled per
-    // Dev-Docs/design-system-v2.md (Ops Console). Nav items/routes are unchanged from before
-    // the visual pass — only the rendering (icon, current-page state) is new.
+    // Dev-Docs/design-system-v2.md (Ops Console). "My Membership" points at the customer's own
+    // memberships (Memberships/MyMembership) so it no longer duplicates "Memberships"; the old
+    // second "My Bookings" link was the same action as "Bookings" and has been dropped.
     List<(string Label, string Controller, string Action, string Icon)> items =
     [
         ("Home", "Dashboard", "Index", "home"),
         ("Facilities", "Dashboard", "Facilities", "building"),
         ("Memberships", "Memberships", "Index", "badge"),
+        ("My Membership", "Memberships", "MyMembership", "badge"),
         ("Bookings", "Bookings", "Mine", "calendar"),
-        ("My Membership", "Memberships", "Index", "badge"),
-        ("My Bookings", "Bookings", "Mine", "calendar"),
         ("Family Members", "FamilyMembers", "Index", "user-plus"),
         ("Profile", "Dashboard", "Profile", "user-circle"),
         ("Change Password", "Dashboard", "ChangePassword", "key")

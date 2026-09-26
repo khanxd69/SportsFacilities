@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" role="img">
+  <defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a6b"/><stop offset="1" stop-color="#2b6cb0"/></linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b3a"/><stop offset="1" stop-color="#24522d"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000814" stop-opacity="0.5" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#wall)" />
+  <rect y="56" width="640" height="288" fill="url(#field)" />
+  <g fill="#ffffff" opacity="0.05">
+    <rect y="56" width="86" height="288" /><rect x="172" y="56" width="86" height="288" />
+    <rect x="344" y="56" width="86" height="288" /><rect x="516" y="56" width="86" height="288" />
+  </g>
+  <g fill="none" stroke="#f8fafc" stroke-width="3" opacity="0.45">
+    <path d="M40 300 A300 300 0 0 1 600 300" /><path d="M120 300 A220 220 0 0 1 520 300" />
+  </g>
+  <g>
+    <rect x="146" y="196" width="4" height="58" fill="#e8eef7" /><path d="M150 198 L196 210 L150 222 Z" fill="#e2574c" />
+    <rect x="314" y="150" width="4" height="62" fill="#e8eef7" /><path d="M318 152 L364 164 L318 176 Z" fill="#e2574c" />
+    <rect x="486" y="106" width="4" height="66" fill="#e8eef7" /><path d="M490 108 L536 120 L490 132 Z" fill="#e2574c" />
+  </g>
+  <g>
+    <rect x="0" y="344" width="640" height="136" fill="#0b1c3d" opacity="0.65" />
+    <rect x="30" y="344" width="10" height="136" fill="#4b5563" />
+    <rect x="216" y="344" width="10" height="136" fill="#4b5563" />
+    <rect x="402" y="344" width="10" height="136" fill="#4b5563" />
+    <rect x="588" y="344" width="10" height="136" fill="#4b5563" />
+    <g fill="#f8fafc" opacity="0.9">
+      <circle cx="120" cy="424" r="9" /><circle cx="306" cy="424" r="9" /><circle cx="492" cy="424" r="9" />
+    </g>
+  </g>
+  <rect x="0" y="0" width="640" height="480" fill="url(#vig)" />
+</svg>

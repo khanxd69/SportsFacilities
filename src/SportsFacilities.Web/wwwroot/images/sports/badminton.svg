@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" role="img">
+  <defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2454"/><stop offset="1" stop-color="#1b3c7d"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#6b4423"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000814" stop-opacity="0.5" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#wall)" />
+  <rect x="40" y="70" width="560" height="26" fill="#0b1c3d" opacity="0.55" />
+  <rect x="70" y="352" width="500" height="128" fill="url(#floor)" />
+  <rect x="110" y="150" width="420" height="200" fill="#1f7a6b" />
+  <rect x="110" y="150" width="420" height="200" fill="none" stroke="#f2f7f5" stroke-width="4" />
+  <line x1="110" y1="250" x2="530" y2="250" stroke="#f2f7f5" stroke-width="3" />
+  <line x1="200" y1="150" x2="200" y2="250" stroke="#f2f7f5" stroke-width="3" />
+  <line x1="440" y1="150" x2="440" y2="250" stroke="#f2f7f5" stroke-width="3" />
+  <line x1="200" y1="250" x2="200" y2="350" stroke="#f2f7f5" stroke-width="3" />
+  <line x1="440" y1="250" x2="440" y2="350" stroke="#f2f7f5" stroke-width="3" />
+  <rect x="110" y="238" width="420" height="15" fill="#0b1c3d" opacity="0.85" />
+  <rect x="110" y="238" width="420" height="4" fill="#e7d6a3" />
+  <circle cx="336" cy="196" r="7" fill="#f5f7fa" />
+  <path d="M330 210 L344 202 L348 212 Z" fill="#f5f7fa" />
+  <rect x="0" y="0" width="640" height="480" fill="url(#vig)" />
+</svg>

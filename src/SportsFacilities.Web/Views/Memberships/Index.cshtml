@@ -20,7 +20,7 @@
     {
         var coverName = card.Plan.Type == MembershipType.Golf ? "Golf" : "Gymnasium";
         var amenityNames = card.IncludedFacilities
-            .SelectMany(f => f.Listings.Where(l => l.IsActive))
+            .SelectMany(f => f.UniqueListings.Where(l => l.IsActive))
             .OrderBy(l => l.Name)
             .Select(l => l.Name)
             .ToList();
@@ -32,6 +32,12 @@
                      onerror="this.onerror=null;this.src='/images/sports/fallback.svg'" />
             </div>
 
+            <div class="app-card-title">@card.Plan.Name</div>
+            <p class="app-muted" style="font-size:13.5px;margin:0;">
+                PKR @card.Plan.BasePrice.ToString("0.##") &middot; @card.Plan.DurationMonths months
+            </p>
+            <p style="font-size:13px;margin:0;">@card.Plan.Description</p>
+
             <div class="app-card-label" style="margin-top:4px;">Amenities Included</div>
             <p style="font-size:13px;color:var(--app-muted);margin:0;line-height:1.6;">
                 @string.Join(" · ", amenityNames)
@@ -41,6 +47,7 @@
                 @if (card.ExistingMembership is not null)
                 {
                     <p class="mb-2">
+                        <span class="app-chip app-chip-success">Availed</span>
                         <sf-status-badge status="@card.ExistingMembership.Status.ToString()" />
                         — <strong>@card.ExistingMembership.MemberIdCode</strong>
                     </p>

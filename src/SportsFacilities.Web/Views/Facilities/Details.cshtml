@@ -19,7 +19,7 @@
 
 <h2 class="listings-heading">Listings</h2>
 <div class="listing-grid">
-    @foreach (var listing in Model.Listings.Where(l => l.IsActive).OrderBy(l => l.Name))
+    @foreach (var listing in Model.UniqueListings.Where(l => l.IsActive).OrderBy(l => l.Name))
     {
         <div class="listing-card">
             <div class="listing-card-photo">

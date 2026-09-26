@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" role="img">
+  <defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2454"/><stop offset="1" stop-color="#1b3c7d"/></linearGradient>
+    <linearGradient id="pitch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7a3f"/><stop offset="1" stop-color="#276a35"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000814" stop-opacity="0.5" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#wall)" />
+  <rect x="30" y="96" width="580" height="288" fill="url(#pitch)" />
+  <g fill="#ffffff" opacity="0.06">
+    <rect x="30" y="96" width="74" height="288" /><rect x="178" y="96" width="74" height="288" />
+    <rect x="326" y="96" width="74" height="288" /><rect x="474" y="96" width="74" height="288" />
+  </g>
+  <rect x="30" y="96" width="580" height="288" fill="none" stroke="#f8fafc" stroke-width="4" />
+  <line x1="320" y1="96" x2="320" y2="384" stroke="#f8fafc" stroke-width="3" />
+  <circle cx="320" cy="240" r="54" fill="none" stroke="#f8fafc" stroke-width="3" />
+  <circle cx="320" cy="240" r="5" fill="#f8fafc" />
+  <rect x="30" y="174" width="118" height="132" fill="none" stroke="#f8fafc" stroke-width="3" />
+  <rect x="30" y="204" width="56" height="72" fill="none" stroke="#f8fafc" stroke-width="3" />
+  <circle cx="106" cy="240" r="5" fill="#f8fafc" />
+  <path d="M148 204 A58 58 0 0 1 148 276" fill="none" stroke="#f8fafc" stroke-width="3" />
+  <rect x="492" y="174" width="118" height="132" fill="none" stroke="#f8fafc" stroke-width="3" />
+  <rect x="554" y="204" width="56" height="72" fill="none" stroke="#f8fafc" stroke-width="3" />
+  <circle cx="534" cy="240" r="5" fill="#f8fafc" />
+  <path d="M492 204 A58 58 0 0 0 492 276" fill="none" stroke="#f8fafc" stroke-width="3" />
+  <g stroke="#e8eef7" stroke-width="3" fill="none" opacity="0.85">
+    <rect x="8" y="212" width="22" height="56" />
+    <path d="M8 226 H30 M8 240 H30 M8 254 H30 M14 212 V268 M19 212 V268 M24 212 V268" stroke-width="1.4" />
+    <rect x="610" y="212" width="22" height="56" />
+    <path d="M610 226 H632 M610 240 H632 M610 254 H632 M616 212 V268 M621 212 V268 M626 212 V268" stroke-width="1.4" />
+  </g>
+  <circle cx="286" cy="300" r="11" fill="#f8fafc" stroke="#0b1c3d" stroke-width="2" />
+  <path d="M280 294 L292 300 L280 306 Z" fill="#0b1c3d" />
+  <rect x="0" y="0" width="640" height="480" fill="url(#vig)" />
+</svg>

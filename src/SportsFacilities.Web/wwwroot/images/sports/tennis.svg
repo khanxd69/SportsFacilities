@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" role="img">
+  <defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2454"/><stop offset="1" stop-color="#1b3c7d"/></linearGradient>
+    <linearGradient id="surf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f4a"/><stop offset="1" stop-color="#2b8a5c"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000814" stop-opacity="0.5" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#wall)" />
+  <rect x="40" y="86" width="560" height="20" fill="#0b1c3d" opacity="0.5" />
+  <rect x="70" y="106" width="500" height="264" fill="url(#surf)" />
+  <rect x="120" y="140" width="400" height="196" fill="#2b8a5c" />
+  <rect x="70" y="106" width="500" height="264" fill="none" stroke="#f8fafc" stroke-width="4" />
+  <rect x="120" y="140" width="400" height="196" fill="none" stroke="#f8fafc" stroke-width="3" />
+  <line x1="70" y1="238" x2="570" y2="238" stroke="#f8fafc" stroke-width="3" />
+  <line x1="120" y1="188" x2="520" y2="188" stroke="#f8fafc" stroke-width="3" />
+  <line x1="120" y1="288" x2="520" y2="288" stroke="#f8fafc" stroke-width="3" />
+  <line x1="320" y1="188" x2="320" y2="288" stroke="#f8fafc" stroke-width="3" />
+  <line x1="320" y1="140" x2="320" y2="152" stroke="#f8fafc" stroke-width="3" />
+  <line x1="320" y1="324" x2="320" y2="336" stroke="#f8fafc" stroke-width="3" />
+  <rect x="70" y="228" width="500" height="18" fill="#0b1c3d" opacity="0.82" />
+  <rect x="70" y="228" width="500" height="4" fill="#f8fafc" />
+  <circle cx="424" cy="176" r="8" fill="#e8f24a" stroke="#a3a320" stroke-width="1.4" />
+  <path d="M416 176 q8 -6 16 0" stroke="#a3a320" stroke-width="1.4" fill="none" />
+  <rect x="0" y="0" width="640" height="480" fill="url(#vig)" />
+</svg>

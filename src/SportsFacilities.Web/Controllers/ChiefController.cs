@@ -123,6 +123,16 @@ public class ChiefController(
             return RedirectToAction(nameof(Review), new { id });
         }
 
+        // The review page only offers Approve while the application is Submitted, but a replayed
+        // POST (double submit, stale tab) would otherwise create a second Membership for the
+        // same member and plan. Status is re-checked here so the backend, not just the view,
+        // guarantees one membership per approved application.
+        if (application.Status != MembershipApplicationStatus.Submitted)
+        {
+            TempData["ReviewError"] = "This application has already been reviewed.";
+            return RedirectToAction(nameof(Review), new { id });
+        }
+
         application.Status = MembershipApplicationStatus.Approved;
         application.ReviewedByAdminId = CurrentChiefId;
         application.ReviewedAt = DateTime.UtcNow;

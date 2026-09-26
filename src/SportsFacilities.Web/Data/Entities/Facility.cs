@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using SportsFacilities.Web.Constants;
 
 namespace SportsFacilities.Web.Data.Entities;
@@ -21,4 +22,16 @@ public class Facility
     public bool IsActive { get; set; } = true;
 
     public List<Listing> Listings { get; set; } = [];
+
+    // Same-named listing rows can exist in an already-populated database (nothing in the
+    // application creates listings after the one-time DbSeeder run, so they only ever arrive
+    // from outside it). Rendering the raw collection would then show the same court twice on
+    // every facilities/membership page, so the customer-facing views read this instead: one
+    // row per name, preferring the active one and the lowest Id. The Chief/S-O Sports listing
+    // screens keep using Listings so duplicates stay visible (and editable) for cleanup.
+    [NotMapped]
+    public IReadOnlyList<Listing> UniqueListings => Listings
+        .GroupBy(l => l.Name.Trim(), StringComparer.OrdinalIgnoreCase)
+        .Select(g => g.OrderByDescending(l => l.IsActive).ThenBy(l => l.Id).First())
+        .ToList();
 }

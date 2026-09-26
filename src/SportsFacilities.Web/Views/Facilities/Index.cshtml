@@ -18,7 +18,7 @@
             <div class="facility-card-body">
                 <h2>@facility.Name</h2>
                 <div class="facility-card-amenities-label">Amenities</div>
-                <p class="facility-card-amenities">@string.Join(" · ", facility.Listings.Select(l => l.Name))</p>
+                <p class="facility-card-amenities">@string.Join(" · ", facility.UniqueListings.Select(l => l.Name))</p>
             </div>
         </a>
     }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" role="img">
+  <defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a6b"/><stop offset="1" stop-color="#2b6cb0"/></linearGradient>
+    <linearGradient id="rough" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b3a"/><stop offset="1" stop-color="#24522d"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000814" stop-opacity="0.5" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#wall)" />
+  <rect y="120" width="640" height="360" fill="url(#rough)" />
+  <g fill="#ffffff" opacity="0.05">
+    <rect y="120" width="74" height="360" /><rect y="194" width="74" height="360" />
+    <rect x="148" y="120" width="74" height="360" /><rect x="222" y="120" width="74" height="360" />
+    <rect x="370" y="120" width="74" height="360" /><rect x="444" y="120" width="74" height="360" />
+    <rect x="518" y="120" width="74" height="360" />
+  </g>
+  <ellipse cx="404" cy="268" rx="176" ry="112" fill="#3f9c58" />
+  <ellipse cx="404" cy="268" rx="176" ry="112" fill="none" stroke="#2c7a41" stroke-width="3" />
+  <path d="M120 366 q62 -52 152 -22 q72 24 40 70 q-40 44 -130 30 q-70 -14 -62 -78 z" fill="#e0cf9a" />
+  <ellipse cx="404" cy="272" rx="11" ry="8" fill="#12203a" />
+  <rect x="400" y="146" width="5" height="126" fill="#e8eef7" />
+  <path d="M405 148 L472 166 L405 184 Z" fill="#e2574c" />
+  <g>
+    <rect x="66" y="196" width="12" height="46" fill="#4a3524" />
+    <circle cx="72" cy="182" r="30" fill="#2f6b3a" /><circle cx="96" cy="196" r="22" fill="#3a8047" />
+    <rect x="556" y="212" width="11" height="40" fill="#4a3524" />
+    <circle cx="561" cy="200" r="25" fill="#2f6b3a" />
+  </g>
+  <circle cx="360" cy="330" r="8" fill="#f8fafc" stroke="#204a2c" stroke-width="1.4" />
+  <rect x="0" y="0" width="640" height="480" fill="url(#vig)" />
+</svg>
