@@ -49,7 +49,7 @@
                 @foreach (var booking in Model.UpcomingBookings)
                 {
                     <li class="mb-1">
-                        <strong>@booking.Listing?.Name</strong> —
+                        <strong>@booking.Listing?.CustomerFacingName</strong> —
                         @booking.Date.ToString("MMM d") at @booking.StartTime.ToString("h:mm tt")
                     </li>
                 }

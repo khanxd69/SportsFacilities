@@ -8,10 +8,16 @@
     <h1 class="mb-3">Booking Confirmed</h1>
     <sf-status-badge status="@Model.Status.ToString()" />
 
+    @* Same catalog entry the Facilities pages use, read from this booking's listing. *@
+    <div class="app-listing-photo" style="max-width: 320px; margin: 18px auto 0;">
+        <img src="@SportImageCatalog.Url(Model.Listing?.CustomerFacingName, 640, 360)" alt="@Model.Listing?.CustomerFacingName"
+             onerror="this.onerror=null;this.src='@SportImageCatalog.FallbackUrl'" />
+    </div>
+
     <div class="app-detail-list mt-4 text-start">
         <div class="app-detail-row">
             <span class="app-detail-label">Listing</span>
-            <span class="app-detail-value">@Model.Listing?.Name</span>
+            <span class="app-detail-value">@Model.Listing?.CustomerFacingName</span>
         </div>
         <div class="app-detail-row">
             <span class="app-detail-label">Date</span>

@@ -166,7 +166,10 @@ public static class DbSeeder
                 new Listing { Name = "Squash" },
                 new Listing { Name = "Football" },
                 new Listing { Name = "Futsal" },
-                new Listing { Name = "Cricket" },
+                // "Cricket" is seeded under its real name only in databases created before the
+                // rename; Listing.CustomerFacingNames shows it as "Box Cricket" there too, so
+                // both old and new databases present the same customer-facing name.
+                new Listing { Name = "Box Cricket" },
                 new Listing { Name = "Cricket Ground" }
             ]
         };

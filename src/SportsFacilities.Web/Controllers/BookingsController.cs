@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
+using SportsFacilities.Web.Data.Entities;
 using SportsFacilities.Web.Filters;
 using SportsFacilities.Web.Services;
 
@@ -22,11 +23,19 @@ public class BookingsController(ApplicationDbContext db, BookingService bookingS
 
     public async Task<IActionResult> Create(int listingId, DateOnly? date)
     {
+        // IsSupersededAlias keeps the duplicate "Padel" row out of the booking flow: the listing
+        // is no longer offered on any customer-facing page, so a pasted ?listingId= for it must
+        // 404 as well. The check runs in memory on the single loaded row rather than inside the
+        // LINQ predicate, because the alias table is a plain in-memory list. This only narrows
+        // which listings are bookable; slot availability, pricing, capacity, user filtering and
+        // the booking/payment flow itself are untouched.
         var listing = await db.Listings
             .Include(l => l.Facility)
             .FirstOrDefaultAsync(l => l.Id == listingId && l.IsActive);
 
-        if (listing?.Facility is null || listing.Facility.CoveredByMembership != MembershipType.Gymnasium
+        if (listing is null || Facility.IsSupersededAlias(listing.Name)
+            || listing.Facility is null
+            || listing.Facility.CoveredByMembership != MembershipType.Gymnasium
             || !listing.Facility.IsActive)
         {
             return NotFound();
@@ -47,6 +56,15 @@ public class BookingsController(ApplicationDbContext db, BookingService bookingS
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Book(int listingId, DateOnly date, TimeOnly start, TimeOnly end)
     {
+        // Same guard as Create, so a hand-crafted post cannot create a booking against the
+        // duplicate "Padel" row that no customer-facing page offers. The request otherwise
+        // reaches BookingService unchanged.
+        var listing = await db.Listings.FirstOrDefaultAsync(l => l.Id == listingId && l.IsActive);
+        if (listing is null || Facility.IsSupersededAlias(listing.Name))
+        {
+            return NotFound();
+        }
+
         var result = await bookingService.CreateBookingAsync(CurrentUserId, listingId, date, start, end);
         if (!result.Success)
         {

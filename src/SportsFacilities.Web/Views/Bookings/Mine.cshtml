@@ -45,7 +45,18 @@ else
                         && booking.Date.ToDateTime(booking.StartTime) > DateTime.Now.AddHours(SportsFacilities.Web.Constants.BookingSlots.CancellationCutoffHours);
                     var payment = latestPaymentByBookingId.GetValueOrDefault(booking.Id);
                     <tr>
-                        <td>@booking.Listing?.Name</td>
+                        @* The photo is derived from the booking's own listing (Booking -> Listing -> Facility),
+                           so it always matches the facility image shown on the Facilities pages. Nothing is
+                           stored on the booking row. *@
+                        <td>
+                            <div class="app-media">
+                                <img class="app-media-photo"
+                                     src="@SportImageCatalog.Url(booking.Listing?.CustomerFacingName, 160, 120)"
+                                     alt="@booking.Listing?.CustomerFacingName" loading="lazy"
+                                     onerror="this.onerror=null;this.src='@SportImageCatalog.FallbackUrl'" />
+                                <div class="app-media-title">@booking.Listing?.CustomerFacingName</div>
+                            </div>
+                        </td>
                         <td>@booking.Date.ToString("MMM d, yyyy")</td>
                         <td>@booking.StartTime.ToString("h:mm tt") - @booking.EndTime.ToString("h:mm tt")</td>
                         <td>PKR @booking.Price.ToString("0.##")</td>

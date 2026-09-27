@@ -21,8 +21,8 @@
         var coverName = card.Plan.Type == MembershipType.Golf ? "Golf" : "Gymnasium";
         var amenityNames = card.IncludedFacilities
             .SelectMany(f => f.UniqueListings.Where(l => l.IsActive))
-            .OrderBy(l => l.Name)
-            .Select(l => l.Name)
+            .OrderBy(l => l.CustomerFacingName)
+            .Select(l => l.CustomerFacingName)
             .ToList();
 
         <div class="app-card">

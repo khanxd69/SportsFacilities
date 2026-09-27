@@ -19,19 +19,19 @@
 
 <h2 class="listings-heading">Listings</h2>
 <div class="listing-grid">
-    @foreach (var listing in Model.UniqueListings.Where(l => l.IsActive).OrderBy(l => l.Name))
+    @foreach (var listing in Model.UniqueListings.Where(l => l.IsActive).OrderBy(l => l.CustomerFacingName))
     {
         <div class="listing-card">
             <div class="listing-card-photo">
                 <partial name="Components/_ImageGallery" model="@(new SportsFacilities.Web.Models.Components.ImageGalleryViewModel
                     {
                         Id = $"listing-gallery-{listing.Id}",
-                        ImageUrls = SportImageCatalog.Urls(listing.Name, 480, 320, 3),
-                        Alt = listing.Name
+                        ImageUrls = SportImageCatalog.Urls(listing.CustomerFacingName, 480, 320, 3),
+                        Alt = listing.CustomerFacingName
                     })" />
             </div>
             <div class="listing-card-body">
-                <h3>@listing.Name</h3>
+                <h3>@listing.CustomerFacingName</h3>
                 @if (listing.Capacity is not null)
                 {
                     <p class="listing-card-capacity">Capacity: @listing.Capacity per hourly slot</p>

@@ -227,6 +227,47 @@
   font-weight: 700;
   flex-shrink: 0;
 }
+
+// Real facility photography, served from wwwroot/images/sports and resolved by name through
+// Services/SportImageCatalog.cs. These two rules only size and frame the photo; the markup
+// never hardcodes a path.
+//
+//   .app-media       - a small photo beside a name inside a table row (My Bookings)
+//   .app-listing-photo - a larger framed photo for booking pages (Create / Confirmation)
+.app-media {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.app-media-photo {
+  width: 48px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--app-line);
+  background: rgba(255, 255, 255, 0.04);
+  object-fit: cover;
+  display: block;
+}
+.app-media-title {
+  font-weight: 600;
+  line-height: 1.35;
+  min-width: 0;
+}
+.app-listing-photo {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: rgba(255, 255, 255, 0.04);
+}
+.app-listing-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 .app-topbar-logout .btn,
 .app-topbar-logout .app-btn {
   margin: 0;

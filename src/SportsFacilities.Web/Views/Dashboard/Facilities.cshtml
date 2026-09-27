@@ -20,7 +20,7 @@
             </div>
             <div class="app-card-label" style="margin-top:4px;">Amenities</div>
             <p style="font-size:13px;color:var(--app-muted);margin:0;line-height:1.6;">
-                @string.Join(" · ", facility.UniqueListings.Select(l => l.Name))
+                @string.Join(" · ", facility.UniqueListings.Select(l => l.CustomerFacingName))
             </p>
         </a>
     }
