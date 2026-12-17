@@ -21,6 +21,7 @@ npm-debug.log*
 **/appsettings.Development.json
 .env
 .env.local
+.sports-demo.env*
 *.local.json
 
 # VCS

@@ -23,6 +23,7 @@ npm-debug.log*
 appsettings.Local.json
 .env
 .env.local
+.sports-demo.env*
 
 # OS
 .DS_Store
