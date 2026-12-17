@@ -35,7 +35,7 @@ public class BookingService(ApplicationDbContext db)
         {
             var slotStart = date.ToDateTime(slot.StartTime);
             var bookedCount = bookedCounts.GetValueOrDefault(slot.StartTime);
-            int? remaining = listing.Capacity is int capacity ? capacity - bookedCount : null;
+            int? remaining = listing.Capacity is int capacity ? Math.Max(0, capacity - bookedCount) : null;
 
             return new SlotOption
             {
@@ -54,12 +54,12 @@ public class BookingService(ApplicationDbContext db)
     private async Task<List<ListingTimeSlot>> GetActiveTimeSlotsAsync(int listingId)
     {
         var slots = await db.ListingTimeSlots
-            .Where(t => t.ListingId == listingId && t.IsActive)
+            .Where(t => t.ListingId == listingId)
             .OrderBy(t => t.StartTime)
             .ToListAsync();
 
         return slots.Count > 0
-            ? slots
+            ? slots.Where(t => t.IsActive).ToList()
             : BookingSlots.Daily.Select(s => new ListingTimeSlot { ListingId = listingId, StartTime = s.Start, EndTime = s.End }).ToList();
     }
 
@@ -92,7 +92,7 @@ public class BookingService(ApplicationDbContext db)
             .FromSqlInterpolated($"SELECT * FROM \"Listings\" WHERE \"Id\" = {listingId} FOR UPDATE")
             .AsNoTracking()
             .FirstOrDefaultAsync();
-        if (listing is null || !listing.IsActive)
+        if (listing is null || !listing.IsActive || Facility.IsSupersededAlias(listing.Name))
         {
             return new BookingResult(false, "Listing not found.", null);
         }
@@ -103,11 +103,17 @@ public class BookingService(ApplicationDbContext db)
         // facility has to be enforced here to really mean "not bookable."
         var facilityIsActive = await db.Facilities
             .Where(f => f.Id == listing.FacilityId)
-            .Select(f => f.IsActive)
+            .Select(f => f.IsActive && f.CoveredByMembership == MembershipType.Gymnasium)
             .FirstOrDefaultAsync();
         if (!facilityIsActive)
         {
             return new BookingResult(false, "This facility isn't currently accepting bookings.", null);
+        }
+
+        var availableSlots = await GetActiveTimeSlotsAsync(listingId);
+        if (!availableSlots.Any(slot => slot.StartTime == start && slot.EndTime == end))
+        {
+            return new BookingResult(false, "That time slot is no longer available. Please choose another.", null);
         }
 
         var price = await db.Pricings

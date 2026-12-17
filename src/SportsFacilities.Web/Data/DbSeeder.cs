@@ -10,6 +10,32 @@ namespace SportsFacilities.Web.Data;
 // UI to create the first S/O Sports account yet (Chief/Staff creation is Phase 12-13).
 public static class DbSeeder
 {
+    public static void SeedBootstrapAdmin(ApplicationDbContext db, IConfiguration configuration)
+    {
+        if (db.AdminAccounts.Any(a => a.Role == AdminRole.SoSports))
+            return;
+
+        var email = configuration["BootstrapAdmin:Email"]?.Trim();
+        var password = configuration["BootstrapAdmin:Password"];
+        if (string.IsNullOrEmpty(email) && string.IsNullOrEmpty(password))
+            return;
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password) || password.Length < 16)
+            throw new InvalidOperationException("First admin setup requires an email and a password of at least 16 characters.");
+
+        var admin = new AdminAccount
+        {
+            FullName = "S/O Sports",
+            Email = email,
+            Role = AdminRole.SoSports,
+            PasswordHash = string.Empty,
+            MustChangePassword = true
+        };
+        admin.PasswordHash = new PasswordHasher<AdminAccount>().HashPassword(admin, password);
+        db.AdminAccounts.Add(admin);
+        db.SaveChanges();
+    }
+
     public static void SeedDefaultSoSports(ApplicationDbContext db, ILogger logger)
     {
         var hasher = new PasswordHasher<AdminAccount>();

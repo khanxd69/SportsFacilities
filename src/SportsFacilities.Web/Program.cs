@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using SportsFacilities.Web.Constants;
 using SportsFacilities.Web.Data;
@@ -12,6 +13,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new RequirePasswordChangeFilter()));
+
+if (builder.Configuration["DataProtection:KeyDirectory"] is { Length: > 0 } keyDirectory)
+{
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -48,13 +54,33 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
     db.Database.Migrate();
+    var seedDemo = builder.Configuration.GetValue<bool>("Demo:Enabled");
+    var useDevelopmentAccounts = app.Environment.IsDevelopment() && !seedDemo;
+    using var seedTransaction = db.Database.BeginTransaction();
+    // Multiple app instances can start against the same fresh database.
+    db.Database.ExecuteSqlRaw("SELECT pg_advisory_xact_lock(2147051119)");
 
-    DbSeeder.SeedDefaultSoSports(db, logger);
+    if (useDevelopmentAccounts)
+    {
+        DbSeeder.SeedDefaultSoSports(db, logger);
+    }
+    else
+    {
+        DbSeeder.SeedBootstrapAdmin(db, builder.Configuration);
+    }
     DbSeeder.SeedFacilitiesAndListings(db);
     DbSeeder.SeedDefaultTimeSlots(db);
     DbSeeder.SeedPlaceholderPricing(db);
     DbSeeder.SeedMembershipPlans(db);
-    DbSeeder.SeedDemoRelationships(db);
+    if (useDevelopmentAccounts)
+    {
+        DbSeeder.SeedDemoRelationships(db);
+    }
+    if (seedDemo)
+    {
+        DemoDataSeeder.Seed(db, builder.Configuration);
+    }
+    seedTransaction.Commit();
 }
 
 // Configure the HTTP request pipeline.

@@ -1,0 +1,57 @@
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?Set the public hostname}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - web
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      AllowedHosts: ${SITE_HOST}
+      TZ: Asia/Karachi
+      ConnectionStrings__DefaultConnection: "Host=db;Database=sports;Username=sports;Password=${SPORTS_DB_PASSWORD:?Set a random hex database password}"
+      Demo__Enabled: ${SPORTS_DEMO_ENABLED:-false}
+      Demo__CustomerPassword: ${SPORTS_CUSTOMER_PASSWORD:-}
+      Demo__ChiefPassword: ${SPORTS_CHIEF_PASSWORD:-}
+      Demo__StaffPassword: ${SPORTS_STAFF_PASSWORD:-}
+      BootstrapAdmin__Email: ${SPORTS_ADMIN_EMAIL:-}
+      BootstrapAdmin__Password: ${SPORTS_ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/app/App_Data/uploads
+      - keys:/root/.aspnet/DataProtection-Keys
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sports
+      POSTGRES_USER: sports
+      POSTGRES_PASSWORD: ${SPORTS_DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sports -d sports"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  database:
+  uploads:
+  keys:
+  tls:
